@@ -1,0 +1,156 @@
+@extends('layouts.app')
+@section('header')
+<div class="header" style="padding:20px;">
+<h5 style="font-weight: 600;"><i class="fas fa-dollar-sign"></i> Update money transfer </h5>
+</div>
+@endsection
+
+
+@section('content')
+<div class="row">
+	<div class="col-sm-6">
+		<div class="card mb-3">
+			<div class="card-body">
+@if ($errors->any())
+    <div class="alert alert-danger">
+        <ul>
+            @foreach ($errors->all() as $error)
+                <li>{{ $error }}</li>
+            @endforeach
+        </ul>
+    </div>
+@endif				
+		<form action="{{url('/')}}/transfer/{{$transfer->id}}" method="POST">
+			@csrf
+			<input type="hidden" name="_method" value="PUT">
+			<div class="form-group">
+				<label>Customer</label>
+				<select name="customer_id" class="form-control @error('customer_id') is-invalid @enderror">
+					<option value="{{$transfer->customer->id}}" selected="selected">{{$transfer->customer->name}}</option>
+				</select>
+			</div>
+			<div class="form-group">
+				<label>Branch</label>
+				<select name="branch_id" class="form-control @error('branch_id') is-invalid @enderror">
+					@foreach(Auth::user()->branches as $branch)
+					@if($branch->id == $transfer->branch_id)
+					<option value="{{$branch->id}}" selected="selected">{{$branch->name}}</option>
+					@else
+					<option value="{{$branch->id}}">{{$branch->name}}</option>
+					@endif
+					@endforeach
+				</select>
+			</div>
+
+			<div class="form-group">
+				<label>Type of transaction</label>
+				<select name="type" id="type" class="form-control @error('type') is-invalid @enderror">
+					@if($transfer->type=='Sending Funds')
+					<option selected="selected">Sending Funds</option>
+					@else
+					<option>Sending Funds</option>
+					@endif
+					@if($transfer->type=='Receiving Funds')
+					<option selected="selected">Receiving Funds</option>
+					@else
+					<option>Receiving Funds</option>
+					@endif
+				</select>
+			</div>
+			<div class="form-row">
+			<div class="form-group col-sm-6">
+				<label>Date</label>
+				<input type="date" name="date" class="form-control @error('date') is-invalid @enderror" value="{{$transfer->date}}">
+			</div>
+			<div class="form-group col-sm-6">
+				<label>Time</label>
+				<input type="time" name="time" class="form-control @error('time') is-invalid @enderror" value="{{$transfer->time}}">
+			</div>
+			</div>
+			<div class="form-group">
+				<label>Method of transfer</label>
+				<select name="transfer_provider" class="form-control @error('transfer_provider') is-invalid @enderror">
+					@if($transfer->transfer_provider=='Money Gram')
+					<option selected="selected">Money Gram</option>
+					@else
+					<option>Money Gram</option>
+					@endif
+					@if($transfer->transfer_provider=='Western Union')
+					<option selected="selected">Western Union</option>
+					@else
+					<option>Western Union</option>
+					@endif
+				</select>
+			</div>
+
+			<div class="form-group">
+				<label>Transaction Code</label>
+				<input type="text" name="number" class="form-control @error('number') is-invalid @enderror" value="{{$transfer->number}}">
+			</div>
+
+			<div class="form-group">
+				<label>Amount in KES</label>
+				<input type="text" name="amount" class="form-control @error('amount') is-invalid @enderror" value="{{$transfer->amount}}">
+			</div>
+
+			<div id="address"></div>
+
+			<div class="form-group">
+				<label>Source of Funds</label>
+				<input type="text" name="source_of_funds" class="form-control @error('source_of_funds') is-invalid @enderror" value="{{$transfer->source_of_funds}}">
+			</div>
+			<div class="form-group">
+				<label>Purpose of Transfer</label>
+				<input type="text" name="purpose_of_transfer" class="form-control @error('purpose_of_transfer') is-invalid @enderror" value="{{$transfer->purpose_of_transfer}}">
+			</div>
+			<div class="form-group">
+				<label>Relationship</label>
+				<input type="text" name="relationship" class="form-control @error('relationship') is-invalid @enderror" value="{{$transfer->relationship}}">
+			</div>
+			<div class="form-group">
+				<label>Supporting Evidence</label>
+				<textarea name="supporting_evidence" class="form-control @error('supporting_evidence') is-invalid @enderror">{{$transfer->supporting_evidence}}</textarea>
+			</div>
+			<div class="form-group">
+				<label>Comments</label>
+				<textarea name="comments" class="form-control @error('comments') is-invalid @enderror">{{$transfer->comments}}</textarea>
+			</div>
+			@if(config('app.local') == true)
+			<input type="hidden" name="local" value="1">
+			@endif
+			<div class="form-group">
+				<button type="submit" class="btn btn-sm btn-warning"> <i class="fa fa-edit"></i> Update transaction </button>
+			</div>
+		</form>
+	</div>
+</div>
+	</div>
+</div>
+@endsection
+
+@section('scripts')
+<script type="text/javascript">
+
+	$(document).ready(function() {
+		setAddress();
+	});
+
+	$(document).on('change', '#type', function(){
+    	setAddress();
+    });
+
+	function setAddress(){
+	var type=$('#type').val();
+	var typeAddress;
+	if(type=='Sending Funds'){
+		typeAddress='<div class="form-group"><label>Sending To</label><input type="text" name="sending_to_name" class="form-control @error("sending_to_name") is-invalid @enderror value="{{$transfer->sending_to_name}}"></div><div class="form-row"><div class="form-group col-sm-4"><label>Sending To Address</label><input type="text" name="sending_to_address" class="form-control @error("sending_to_address") is-invalid @enderror" value="{{$transfer->sending_to_address}}"></div><div class="form-group col-sm-4"><label>Phone</label><input type="text" name="sending_to_phone" class="form-control @error("sending_to_phone") is-invalid @enderror" value="{{$transfer->sending_to_phone}}"></div><div class="form-group col-sm-4"><label>Email</label><input type="text" name="sending_to_email" class="form-control @error("sending_to_email") is-invalid @enderror" value="{{$transfer->sending_to_email}}"></div></div>';
+	}
+	else if(type == 'Receiving Funds'){
+		typeAddress='<div class="form-group"><label>Receiving From</label><input type="text" name="receiving_from_name" class="form-control @error("receiving_from_name") is-invalid @enderror value="{{$transfer->receiving_from_name}}"></div><div class="form-row"><div class="form-group col-sm-4"><label>Receiving From Address</label><input type="text" name="receiving_from_address" class="form-control @error("receiving_from_address") is-invalid @enderror" value="{{$transfer->receiving_from_address}}"></div><div class="form-group col-sm-4"><label>Phone</label><input type="text" name="receiving_from_phone" class="form-control @error("receiving_from_phone") is-invalid @enderror" value="{{$transfer->receiving_from_phone}}"></div><div class="form-group col-sm-4"><label>Email</label><input type="text" name="receiving_from_email" class="form-control @error("receiving_from_email") is-invalid @enderror" value="{{$transfer->receiving_from_email}}"></div></div>';		
+	}
+	
+	$('#address').html(typeAddress);
+	}
+	
+</script>
+@endsection
