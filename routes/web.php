@@ -252,7 +252,10 @@ Route::resource('/currency','CurrencyController');
  * @destroy Delete a user in database
  */
 // Route::post('/ImportTransaction/', 'forexController@importSave')->name('importTransferSave');
-Route::get('/file-export','ForexController@fileExport')->name('fileExport');
+// Route::get('/file-export','ForexController@fileExport')->name('fileExport');
+Route::get('/forex/{id}/file-export', 'ForexController@fileExport')->name('fileExport');
+
+// Route::get('/forex/{id}/excel', 'ForexController@excel')->name('forexExcelExport');
 Route::get('/money-transfer','TransferController@fileTransferExcel')->name('fileTransferExcel');
 
 Route::get('/transferExcel','ForexController@fileExport')->name('transferExcel');

@@ -147,11 +147,15 @@ class TransferController extends Controller
         return (new TransferExport($id))->download('Transfer-'.$id.' -'.$transfer->customer->name.'-'.$transfer->date.'.xlsx');
     }
     public function fileTransferExcel(){
-        $transfer= array();
-        $transfer= Transfer::all();
+         $transfers= array();
+        // dd($transfer);
+        // $transfers = Transfer::all();
+        $customer=Customer::all();
         $data =  [
-                'transfer' => $transfer,
+                // 'transfers' => $transfers,
+                'customer' => $customer,
         ];
+
         return Excel::download(new CustomerTransferExport($data), 'Money Transfer.xlsx');
         }
 
