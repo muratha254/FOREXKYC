@@ -8,10 +8,7 @@
 
 <div class="col-sm-7">
 	@can('create_transaction', auth()->user())
-	<div class="btn-group">
-
-	 		 <a href=""  target="_blank" class="btn btn-info btn-sm"> <i class="fa fa-upload"></i>Upload Transaction</a>
-				
+	<div class="btn-group">				
 		<a  href="{{url('/')}}/transfer/{{$customer->id}}/create" class="btn btn-md btn-success"><i class="fa fa-plus"></i> Create money transfer</a>
 		<a  href="{{url('/')}}/forex/{{$customer->id}}/create" class="btn btn-md btn-warning"><i class="fa fa-plus"></i> Create forex transaction</a>
 	</div>
@@ -127,12 +124,16 @@
 					<th></th>
 				</tr>
 				<tr>
-	 <form action="" method="POST" enctype="multipart/form-data">
+				
+	    <form action="" method="POST" enctype="multipart/form-data">
             @csrf
-            {{-- <a class="btn btn-warning" href="/file-exportinc">Export data</a> --}}
-            	<a href="/money-transfer"  target="_blank" class="btn btn-info btn-sm"> <i class="fa fa-download"></i> Generate Excel</a>
+            <div class="btn-group">
+            	<a href="{{url('/')}}/transfer/{{$customer->id}}/fileTransferExcel" class="btn btn-sm btn-primary" target="_blank"> <i class="fa fa-download"></i> Generate Excel </a>
+            	<a href="" class="btn btn-sm btn-warning" target="_blank"> <i class="fa fa-plus"></i> Upload Money transfer</a>
+            	</div>
         </form>
-	 		 			
+        	
+	 		 	
 				</tr>
 			</thead>
 			<tbody>

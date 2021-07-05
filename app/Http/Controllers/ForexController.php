@@ -309,8 +309,9 @@ class ForexController extends Controller
     }
   
    public function fileExport(){
+    
      return Excel::download(new ForexTransactionExport, 'Forex Transaction.xlsx');
-      
+
         }
 
     // public function fileExport($id)

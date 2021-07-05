@@ -2,6 +2,7 @@
 	<thead>
 				<tr>
 					<th>#</th>
+					<th>Customer </th>
 					<th>Branch </th>
 					<th>Type</th>
 					
@@ -11,14 +12,14 @@
 	<tbody>
 		<?php $x =1; ?>
 
-		@foreach($customer->transfers as $transfer)
-		<tr>
+		@foreach($transfers as $transfer)
+			<tr>
 			<td>{{$x}}</td>
+			    <td>{{$transfer->customer->name}}</td>
 				<td>{{$transfer->branch->name}}</td>
 				<td>{{$transfer->type}}</td>
-			
 		
-		</tr>
+			</tr>
 		<?php $x++; ?>
 		@endforeach
 	</tbody>

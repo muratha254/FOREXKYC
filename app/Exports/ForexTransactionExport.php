@@ -34,6 +34,9 @@ class ForexTransactionExport implements FromView, ShouldAutoSize
     public function view(): View
 {
     //dd($this->data);   
+
+
+    
     return view('customer.forexTransactionExcel', [
             'forexes' => Forex::all()
         ]);

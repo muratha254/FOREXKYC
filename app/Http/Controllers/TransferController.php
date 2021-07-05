@@ -11,10 +11,11 @@ use App\Exports\TransferIndexExport;
 use Dompdf\Dompdf;
 use App\Imports\TransferImport;
 use Maatwebsite\Excel\Facades\Excel;
+
 use Auth;
 use Illuminate\Support\Facades\Gate;
-
 use App\Exports\CustomerTransferExport;
+
 class TransferController extends Controller
 {
     /**
@@ -143,20 +144,14 @@ class TransferController extends Controller
     public function excel($id)
     {
         $transfer=Transfer::find($id);
-
         return (new TransferExport($id))->download('Transfer-'.$id.' -'.$transfer->customer->name.'-'.$transfer->date.'.xlsx');
     }
-    public function fileTransferExcel(){
-         $transfers= array();
-        // dd($transfer);
-        // $transfers = Transfer::all();
-        $customer=Customer::all();
-        $data =  [
-                // 'transfers' => $transfers,
-                'customer' => $customer,
-        ];
 
-        return Excel::download(new CustomerTransferExport($data), 'Money Transfer.xlsx');
+    public function fileTransferExcel(Transfer $transfer){
+      
+     // return (new CustomerTransferExport($transfer))->download('Transfer-'.$transfer.' -'.$transfer->customer->name.'-'.$transfer->date.'.xlsx');
+       return Excel::download(new CustomerTransferExport, 'Money Transfer.xlsx');
+       
         }
 
 

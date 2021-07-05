@@ -19,20 +19,12 @@ class CustomerTransferExport  implements FromView, ShouldAutoSize
     /**
     * @return \Illuminate\Support\Collection
     */
-    // public function collection()
-    // {
-    //     return Transfer::all();
-    // }
-
-
-    public function __construct($data){
-        $this->data = $data;
-      
-    }
-
-    public function view(): View
+   
+ public function view(): View
 {
-    //dd($this->data);   
-    return view('customer.transferTransactionExcel',$this->data);
-}
+     
+    return view('customer.transferTransactionExcel', [
+            'transfers' => Transfer::all()
+        ]);
+        }
 }
