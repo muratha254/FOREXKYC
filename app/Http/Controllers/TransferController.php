@@ -6,12 +6,14 @@ use Illuminate\Http\Request;
 use App\Models\Transfer;
 use App\Models\Customer;
 use App\Models\Branch;
+use App\Models\Currency;
 use App\Exports\TransferExport;
 use App\Exports\TransferIndexExport;
+use App\Exports\TransferIndexExcelExport;
 use Dompdf\Dompdf;
 use App\Imports\TransferImport;
 use Maatwebsite\Excel\Facades\Excel;
-
+use Response;
 use Auth;
 use Illuminate\Support\Facades\Gate;
 use App\Exports\CustomerTransferExport;
@@ -63,7 +65,6 @@ class TransferController extends Controller
         $date['startTime']=$startTime;
         $date['endDate']=$endDate;
         $date['endTime']=$endTime;
-
         $query=$this->generateQuery($startDate, $startTime, $endDate, $endTime,$branch_id,$type,$provider);
         $transfers=$query->paginate(20);
         $clonedQuery = clone $query;
@@ -75,14 +76,23 @@ class TransferController extends Controller
         return view('transfer.index', compact('transfers','branches','filters','date','totalSending','totalReceiving'));
     }
 
-    public function indexExcel($startDate, $startTime, $endDate, $endTime,$branch_id,$type,$provider)
-    {   
-        if (Gate::denies('generate_excel_reports', Auth()->user())) {
+    // public function indexExcel($startDate, $startTime, $endDate, $endTime,$branch_id,$type,$provider)
+    // {   
+    //     if (Gate::denies('generate_excel_reports', Auth()->user())) {
+    //         return redirect('/home')->with('status','You do not have sufficient permissions to perform this action');
+    //     }
+
+    //     return (new TransferIndexExcelExport($startDate, $startTime, $endDate, $endTime,$branch_id,$type,$provider))->download('Money Transfer Export Report.xlsx');
+    // }
+
+    public function indexExcel($startDate, $startTime, $endDate, $endTime,$branch_id,$type,$provider){
+
+         if (Gate::denies('generate_excel_reports', Auth()->user())) {
             return redirect('/home')->with('status','You do not have sufficient permissions to perform this action');
         }
+     return Excel::download(new TransferIndexExcelExport($startDate, $startTime, $endDate, $endTime,$branch_id,$type,$provider), 'Money Transfer.xlsx');
 
-        return (new TransferIndexExport($startDate, $startTime, $endDate, $endTime,$branch_id,$type,$provider))->download('Money Transfer Export Report.xlsx');
-    }
+        }
 
     public function generateQuery($startDate, $startTime, $endDate, $endTime,$branch_id,$type,$provider){
         
@@ -126,7 +136,8 @@ class TransferController extends Controller
         }
         $customer=Customer::find($id);
         $branches=Branch::all();
-        return view('transfer.create',compact('customer','branches'));
+        $currencies =Currency::all();
+        return view('transfer.create',compact('customer','branches','currencies'));
     }
 
     public function pdf($id)
@@ -147,13 +158,11 @@ class TransferController extends Controller
         return (new TransferExport($id))->download('Transfer-'.$id.' -'.$transfer->customer->name.'-'.$transfer->date.'.xlsx');
     }
 
-    public function fileTransferExcel(Transfer $transfer){
-      
-     // return (new CustomerTransferExport($transfer))->download('Transfer-'.$transfer.' -'.$transfer->customer->name.'-'.$transfer->date.'.xlsx');
-       return Excel::download(new CustomerTransferExport, 'Money Transfer.xlsx');
-       
-        }
+   
+    public function fileTransferExcel($id){
+     return Excel::download(new CustomerTransferExport($id), 'Money Transfer.xlsx');
 
+        }
 
     public function import()
     {
@@ -235,16 +244,39 @@ class TransferController extends Controller
         'branch_id'=> 'required',
         'customer_id'=> 'required',
         'transfer_provider'=> 'required',
-        'number'=> 'required',
         'type'=> 'required',
-        'amount'=> 'required',
         'date'=> 'required',
         'time'=> 'required',
         ]);
         
         $input=$request->all();
+        if(isset($input['excelUpload']) && $input['excelUpload']==1){
+            $rows = Excel::toArray(new TransferImport, $request->file('file'));
+            // dd($rows);
+            for($x=0;$x<count($rows); $x++){
+                // dd((int)preg_replace('/[^0-9.]+/', '', $rows[$x][3][1]));
+
+            $name=explode(' ', $rows[$x][5][1]);
+            $customerD=array();
+            $transferD=array();
+            $customerD=['first_name'=>$name['0']?? 'Unknown', 'last_name'=>$name['1']?? 'Unknown', 'comment'=>'Auto generated from excel import','user_id'=>Auth::user()->id,'kyc_user'=>Auth::user()->id, 'last_kyc'=>date('Y-m-d')];
+                $customer=Customer::create($customerD);
+                $transferD=['branch_id'=>$input['branch_id'], 'customer_id'=>$customer->id, 'transfer_provider'=>$input['transfer_provider'], 'number'=>$rows[$x][2][1], 'type'=>$input['type'], 
+                'amount'=>(int)preg_replace('/[^0-9.]+/', '', $rows[$x][3][1]), 'date'=>$input['date'], 'time'=>$input['time'], 'sending_to_address'=>$rows[$x][10][1], 'receiving_from_address'=>$rows[$x][10][1],'sending_to_name'=>$rows[$x][6][1],'receiving_from_name'=>$rows[$x][6][1],'sending_to_phone'=>$rows[$x][7][1],'receiving_from_phone'=>$rows[$x][7][1],'source_of_funds'=>$rows[$x][11][1], 'purpose_of_transfer'=>$rows[$x][12][1], 'occupation'=>$rows[$x][10][1], 'relationship'=>$rows[$x][13][1], 'comments'=>$rows[$x][15][1], 'user_id'=>Auth::user()->id];
+                $transfer=Transfer::create($transferD);
+
+            }
+            
+            
+        }
+        else{
         $input['user_id']=Auth::user()->id;
+        $file=$request->file('supporting_evidence');
+        if(isset($file)){
+                $input['supporting_evidence']= 'storage/app/'.$request->file('supporting_evidence')->store('uploads');
+        }
         $transfer=Transfer::create($input);
+    }
         
         return redirect('/transfer/'.$transfer->id);
     }
@@ -305,9 +337,13 @@ class TransferController extends Controller
         
         $input=$request->all();
         $input['user_id']=Auth::user()->id;
+
+        $file=$request->file('supporting_evidence');
+        if(isset($file)){
+                $input['supporting_evidence']= 'storage/app/'.$request->file('supporting_evidence')->store('uploads');
+        }
         $transfer=Transfer::findorfail($id);
         $transfer->update($input);
-        
         return redirect('/transfer/'.$transfer->id)->with('status','Transfer was updated successfully');
     }
 
@@ -326,6 +362,13 @@ class TransferController extends Controller
         $transfer=Transfer::findorfail($id);
         $transfer->delete();
         return redirect('/transfer')->with('status','Transfer was deleted successfully');
+    }
+
+    public function downloadFile(){
+
+        $file = public_path()."/sampleData/transfer-sample.xlsx";
+        $headers = array('Content-Type: application/xlsx',);
+        return Response::download($file, 'transfer-sample.xlsx',$headers);
     }
 
 }

@@ -1,7 +1,10 @@
 <table class="table table-bordered table-condensed">
-			
 			<tr>
-				<th>BRANCH/ LOCATION NAME:</th>
+				 <td colspan="2" style="text-align: center; font-weight: 900; background-color: #DDDDDD;">KYC Information Sheet</td>
+				
+			</tr>
+			<tr>
+				<th>BRANCHs/ LOCATION NAME:</th>
 				<td>{{$transfer->branch->name}}</td>
 			</tr>
 			<tr>

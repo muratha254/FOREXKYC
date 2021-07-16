@@ -20,8 +20,6 @@
         </ul>
     </div>
 @endif
-		
-
 		<form action="{{url('/')}}/idDocument" method="POST" enctype="multipart/form-data">
         	@csrf
         	<input type="hidden" name="customer_id" value="{{$customer->id}}">

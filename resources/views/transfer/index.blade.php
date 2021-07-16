@@ -117,6 +117,11 @@
 					@if(!isset($transfer->customer->idDocument))
 					<a href="{{url('/')}}/customer/{{$transfer->customer->id}}/idDocument" class="text-danger ml-3" target="_blank"><i class="fa fa-plus"></i> Add ID Document</a>
 					@endif
+
+						@if(!isset($transfer->supporting_evidence))
+						<a href="{{url('/')}}/transfer/{{$transfer->id}}/edit" class="btn btn-sm btn-warning"><i class="fa fa-edit"></i>  Upload Supporting Documents</a>
+						{{-- <a href="{{url('/')}}/customer/{{$customer->id}}/idDocument" class="text-danger ml-3" target="_blank"><i class="fa fa-plus"></i> Upload Supporting Documents</a> --}}
+						@endif
 				</td>
 					<td>{{$transfer->branch->name}}</td>
 					<td>{{$transfer->type}}</td>

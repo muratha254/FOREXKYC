@@ -19,8 +19,8 @@
             @endforeach
         </ul>
     </div>
-@endif				
-		<form action="{{url('/')}}/forex" method="POST">
+@endif	
+		<form action="{{url('/')}}/forex" method="POST" enctype="multipart/form-data">
 			@csrf
 			<div class="form-group">
 				<label>Customer</label>
@@ -55,7 +55,7 @@
 			</div>
 			<div class="form-row">
 			<div class="form-group col-sm-6">
-				<label>From Currency</label>
+				<label>From Currencys</label>
 				<div id="currencyFrom"></div>
 			</div>
 			<div class="form-group col-sm-6">

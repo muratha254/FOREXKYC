@@ -124,7 +124,8 @@
 			</tr>
 			<tr>
 				<th>Supporting Evidence</th>
-				<td>{{$transfer->supporting_evidence}}</td>
+			{{-- 	<a href="{{url('/')}}/{{$transfer->supporting_evidence}}" target="_blank"> <i class="fa fa-file-pdf"></i> Uploaded Scan </a> --}}
+				<td><a href="{{url('/')}}/{{$transfer->supporting_evidence}}" target="_blank"> <i class="fa fa-file-pdf"></i> Supporting Evidence </a></td>
 			</tr>
 			<tr>
 				<th>Comments</th>

@@ -11,8 +11,10 @@ use Dompdf\Dompdf;
 use App\Exports\ForexExport;
 use App\Exports\ForexIndexExport;
 use App\Exports\ForexTransactionExport;
+use App\Imports\ForexImport;
 use Maatwebsite\Excel\Facades\Excel;
 use Auth;
+use DB;
 use Illuminate\Support\Facades\Gate;
 
 
@@ -219,9 +221,8 @@ class ForexController extends Controller
         'date'=> 'required',
         'time'=> 'required',
         'from_currency'=> 'required',
-        'from_amount'=> 'required',
         'to_currency'=> 'required',
-        'to_amount'=> 'required',
+        
         ]);
         $input=$request->all();
         $input['user_id']=Auth::user()->id;
@@ -308,17 +309,12 @@ class ForexController extends Controller
         return redirect('/forex')->with('status','Forex was deleted successfully');
     }
   
-   public function fileExport(){
+   public function fileExport($id){
     
-     return Excel::download(new ForexTransactionExport, 'Forex Transaction.xlsx');
+     return Excel::download(new ForexTransactionExport($id), 'Forex Transaction.xlsx');
 
         }
 
-    // public function fileExport($id)
-    //     {
-    //         $forex=Forex::find($id); 
-    //         return (new ForexExport($id))->download('Forex-'.$id.' -'.$forex->customer->name.'-'.$forex->date.'.xlsx');
-    //     }
 }
 
 
