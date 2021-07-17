@@ -308,14 +308,17 @@ class ForexController extends Controller
         return redirect('/forex')->with('status','Forex was deleted successfully');
     }
   
-public function fileExport(){
-        $forex= array();
-            $forex= Forex::all();
-            $data =  [
-              
-                'forex' => $forex,
-        ];
-        return Excel::download(new ForexTransactionExport($data), 'forex.xlsx');
+   public function fileExport(){
+    
+     return Excel::download(new ForexTransactionExport, 'Forex Transaction.xlsx');
+
         }
 
+    // public function fileExport($id)
+    //     {
+    //         $forex=Forex::find($id); 
+    //         return (new ForexExport($id))->download('Forex-'.$id.' -'.$forex->customer->name.'-'.$forex->date.'.xlsx');
+    //     }
 }
+
+

@@ -2,10 +2,9 @@
 
 namespace App\Exports;
 
-use App\Transfer;
+use App\Models\Transfer;
 use Maatwebsite\Excel\Concerns\FromCollection;
 use Illuminate\Contracts\View\View;
-
 use Maatwebsite\Excel\Concerns\FromQuery;
 use Maatwebsite\Excel\Concerns\ShouldAutoSize;
 use Maatwebsite\Excel\Concerns\WithHeadings;
@@ -20,20 +19,12 @@ class CustomerTransferExport  implements FromView, ShouldAutoSize
     /**
     * @return \Illuminate\Support\Collection
     */
-    // public function collection()
-    // {
-    //     return Transfer::all();
-    // }
-
-
-    public function __construct($data){
-        $this->data = $data;
-      
-    }
-
-    public function view(): View
+   
+ public function view(): View
 {
-    //dd($this->data);   
-    return view('customer.transferTransactionExcel',$this->data);
-}
+     
+    return view('customer.transferTransactionExcel', [
+            'transfers' => Transfer::all()
+        ]);
+        }
 }
