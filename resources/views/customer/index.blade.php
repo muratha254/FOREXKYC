@@ -64,6 +64,7 @@
 						@if(!isset($customer->idDocument))
 						<a href="{{url('/')}}/customer/{{$customer->id}}/idDocument" class="text-danger ml-3" target="_blank"><i class="fa fa-plus"></i> Add ID Document</a>
 						@endif
+
 					</td>
 					<td>{{date_format(date_create($customer->created_at),'D dS M Y h:i:sa')}}</td>
 					<td>{{date_format(date_create($customer->last_kyc),'D dS M Y')}}</td>

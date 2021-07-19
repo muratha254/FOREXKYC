@@ -34,15 +34,16 @@ class CreateTransfersTable extends Migration
             $table->string('source_of_funds')->nullable();
             $table->string('purpose_of_transfer')->nullable();
             $table->string('relationship')->nullable();
-            $table->string('supporting_evidence')->nullable();
+            $table->string('supporting_evidence', 1000)->nullable();
             $table->string('comments',1000)->nullable();
             $table->integer('user_id');
-            $table->integer('local')->nullable();
+            $table->integer('local')->nullable();        
             $table->timestamps();
             $table->softDeletes();
         });
     }
-
+  
+   
     /**
      * Reverse the migrations.
      *

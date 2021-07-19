@@ -20,7 +20,7 @@
         </ul>
     </div>
 @endif				
-		<form action="{{url('/')}}/transfer/{{$transfer->id}}" method="POST">
+		<form action="{{url('/')}}/transfer/{{$transfer->id}}" method="POST" enctype="multipart/form-data">
 			@csrf
 			<input type="hidden" name="_method" value="PUT">
 			<div class="form-group">
@@ -108,9 +108,13 @@
 				<input type="text" name="relationship" class="form-control @error('relationship') is-invalid @enderror" value="{{$transfer->relationship}}">
 			</div>
 			<div class="form-group">
+				<label>Upload Supporting documents</label>
+				<input type="file" name="supporting_evidence" value="{{ old('supporting_evidence') }}" class="form-control-file @error('supporting_evidence') is-invalid @enderror">
+			</div>
+	{{-- 		<div class="form-group">
 				<label>Supporting Evidence</label>
 				<textarea name="supporting_evidence" class="form-control @error('supporting_evidence') is-invalid @enderror">{{$transfer->supporting_evidence}}</textarea>
-			</div>
+			</div> --}}
 			<div class="form-group">
 				<label>Comments</label>
 				<textarea name="comments" class="form-control @error('comments') is-invalid @enderror">{{$transfer->comments}}</textarea>

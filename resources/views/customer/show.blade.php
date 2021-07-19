@@ -128,8 +128,8 @@
 	    <form action="" method="POST" enctype="multipart/form-data">
             @csrf
             <div class="btn-group">
-            	<a href="{{url('/')}}/transfer/{{$customer->id}}/fileTransferExcel" class="btn btn-sm btn-primary" target="_blank"> <i class="fa fa-download"></i> Generate Excel </a>
-            	<a href="" class="btn btn-sm btn-warning" target="_blank"> <i class="fa fa-plus"></i> Upload Money transfer</a>
+            	<a href="{{url('/')}}/transfer/{{$customer->id}}/fileTransferExcel" class="btn btn-sm btn-success" target="_blank"> <i class="fa fa-download"></i> Generate Excel </a>
+            
             	</div>
         </form>
         	
@@ -164,11 +164,8 @@
 				<tr>
 				 <form action="/forex-export" method="POST" enctype="multipart/form-data">
             @csrf
-            {{-- <a class="btn btn-warning" href="/file-exportinc">Export data</a> --}}
-            	{{-- <a href="/file-export" target="_blank" class="btn btn-info btn-sm"> <i class="fa fa-table"></i>Generate excel export</a> --}}
-            		<a href="{{url('/')}}/forex/{{$customer->id}}/file-export" class="btn btn-sm btn-primary" target="_blank"> <i class="fa fa-download"></i> Generate Excel </a>
+            		<a href="{{url('/')}}/forex/{{$customer->id}}/file-export" class="btn btn-sm btn-warning" target="_blank"> <i class="fa fa-download"></i> Generate Excel </a>
         </form>
-	 		 		{{-- /forex/{id}/file-export --}}
 				</tr>
 			</thead>
 			<tbody>
