@@ -7,7 +7,7 @@
 
 @section('content')
 <div class="row">
-	<div class="col-sm-6">
+	<div class="col-sm-4">
 		<form action="{{url('/')}}/transferImport/save" method="POST" enctype="multipart/form-data">
 			@csrf
 			<div class="form-group">
@@ -36,6 +36,20 @@
 			</div>
 			<button type="submit" class="btn btn-sm btn-success"><i class="fa fa-upload"></i> Upload transactions</button>
 		</form>
+
+
+		<h4 class="mt-5 font-weight-bold">Upload multiple transaction documents (Single customer KYC) </h4>
+
+		<form action="{{url('/')}}/transferImport/single/save" method="POST" enctype="multipart/form-data">
+			@csrf
+			<div class="form-group">
+				<label>Select Files</label>
+				<input type="file" name="file[]" class="form-control-file" multiple="multiple">
+			</div>
+			<button type="submit" class="btn btn-sm btn-success mb-5"><i class="fa fa-upload"></i> Upload transactions</button>
+		</form>
+
+
 	</div>
 	<div class="col-sm-5">
 		<div class="card">

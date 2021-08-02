@@ -155,7 +155,7 @@ class ForexController extends Controller
             }   
             if($input['transfer_provider']=='Money Gram'){
                 $name=explode(' ', $row[4]);
-                $customerD=['first_name'=>$name['0']?? 'Unknown', 'last_name'=>$name['1']?? 'Unknown', 'comment'=>'Auto generated from excel import','user_id'=>Auth::user()->id,'kyc_user'=>Auth::user()->id, 'last_kyc'=>date('Y-m-d')];
+                $customerD=['first_name'=>$name['0']?? 'Unknown', 'middle_name'=>$name['1']?? '', 'last_name'=>$name['2']?? '', 'comment'=>'Auto generated from excel import','user_id'=>Auth::user()->id,'kyc_user'=>Auth::user()->id, 'last_kyc'=>date('Y-m-d')];
                 $customer=Customer::create($customerD);
                 if($row[7] =='MoneyGram Receive'){
                     $type='Receiving Funds';

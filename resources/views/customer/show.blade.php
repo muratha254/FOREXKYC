@@ -11,6 +11,7 @@
 	<div class="btn-group">				
 		<a  href="{{url('/')}}/transfer/{{$customer->id}}/create" class="btn btn-md btn-success"><i class="fa fa-plus"></i> Create money transfer</a>
 		<a  href="{{url('/')}}/forex/{{$customer->id}}/create" class="btn btn-md btn-warning"><i class="fa fa-plus"></i> Create forex transaction</a>
+		<a class="btn btn-md btn-info" data-toggle="modal" data-target="#idDocument"><i class="fa fa-plus"></i> Upload ID Document </a>
 	</div>
 	@endcan
 </div>
@@ -51,21 +52,25 @@
 						<th>Occupation</th>
 						<td>{{$customer->occupation}}</td>
 					</tr>
-					@if(isset($customer->idDocument))
+					@if($customer->has_id)
+					<tr><th colspan="2">ID DOCUMENTS</th></tr>
+					@foreach($customer->idDocuments as $idDocument)
 					<tr>
-						@if($customer->idDocument->type =='National ID')
-						<th>ID Number</th>
-						@elseif($customer->idDocument->type =='Military ID')
-						<th>Military ID Number</th>
-						@else
-						<th>Passport Number</th>
-						@endif
-						<td>{{$customer->idDocument->number}}</td>
+						<th>Number: {{$idDocument->number}}</th>
+						<td><a href="{{url('/')}}/{{$idDocument->scan}}" target="_blank"> <i class="fa fa-file-pdf"></i> {{$idDocument->type}} </a>
+
+
+							<form action="/idDocument/{{$idDocument->id}}" method="POST" style="position: absolute; display:contents;">
+								@csrf
+								@method('DELETE')
+								@can('delete_customer', auth()->user())
+								<button type="submit" class="btn btn-sm btn-danger"><i class="fa fa-trash"></i></button>
+								@endcan
+							</form>
+
+						</td>
 					</tr>
-					<tr>
-						<th>ID Scan</th>
-						<td><a href="{{url('/')}}/{{$customer->idDocument->scan}}" target="_blank"> <i class="fa fa-file-pdf"></i> Uploaded Scan </a></td>
-					</tr>
+					@endforeach
 					@else
 					<tr>
 						<td colspan="2">Please upload an ID document <a class="btn btn-sm btn-info" data-toggle="modal" data-target="#idDocument"> Upload scan </a></td>

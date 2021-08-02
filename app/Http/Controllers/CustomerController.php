@@ -93,7 +93,7 @@ class CustomerController extends Controller
             'first_name'=> 'required',
             'last_name'=> 'required',
             'email'=> 'unique:customers',
-            'phone'=> 'required',
+            'phone'=> 'required|unique:customers',
             'occupation'=> 'required',
             'type'=> 'required',
             'number'=> 'unique:id_documents',
@@ -208,8 +208,6 @@ class CustomerController extends Controller
         $validatedData = $request->validate([
             'first_name'=> 'required',
             'last_name'=> 'required',
-            'email'=> 'required|unique:customers',
-            'phone'=> 'required|unique:customers',
         ]);
         $input=$request->all();
         $input['user_id']=Auth::user()->id;

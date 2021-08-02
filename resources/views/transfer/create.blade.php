@@ -85,13 +85,6 @@
 				</select>
 			</div>
 			<div>
-				<label for="chkUploadTransfer">
-    				<input type="checkbox" id="chkUploadTransfer" name="excelUpload" value="1" />
-   				 Upload money transfer
-				</label>
-			</div>
-			<div>
-				<div id="dvForm" >
 			<div class="form-group">
 				<label>Transaction Code</label>
 				<input type="text" name="number" value="{{ old('number') }}" class="form-control @error('number') is-invalid @enderror">
@@ -103,6 +96,21 @@
 			</div>
 
 			<div id="address"></div>
+			<div class="form-row">
+				<div class="col-sm-6">
+					<div class="form-group">
+				<label>Country</label>
+				<input type="text" name="country" value="{{ old('country') }}" class="form-control @error('country') is-invalid @enderror">
+			</div>
+				</div>
+				<div class="col-sm-6">
+					<div class="form-group">
+				<label>Operator</label>
+				<input type="text" name="operator" value="{{ old('operator') }}" class="form-control @error('operator') is-invalid @enderror">
+			</div>
+				</div>
+				
+			</div>
 			
 			<div class="form-group">
 				<label>Source of Funds</label>
@@ -130,6 +138,8 @@
 				<label>Comments</label>
 				<textarea name="comments" value="{{ old('comments') }}" class="form-control @error('comments') is-invalid @enderror"></textarea>
 			</div>
+
+			
 			
 
 			@if(config('app.local') == true)
@@ -139,39 +149,9 @@
 				<button type="submit" class="btn btn-sm btn-warning"> <i class="fa fa-save"></i> Save transaction </button>
 			</div>
 			</div>
-			</div>
-			<div id="dvUploadTransfer" style="display: none">
-			<div class="form-group">
-				<label>Upload File</label>
-				<input type="file" name="file" class="form-control-file">
-			</div>
-			<button type="submit" class="btn btn-sm btn-success"><i class="fa fa-upload"></i> Upload transactions</button>
-		</div>
 		</form>
 	</div>
 </div>
-	</div>
-	   <div class="col-sm-6" id="dvInstraction"  style="display: none">
-		<div class="card">
-			<div class="card-header">
-				<h5 style="font-weight: 600;"> Instructions</h5>
-			</div>
-			<div class="card-body">
-				<p><b>Warning!!</b> This action is final and cannot be undone once it has started.
-				</p>
-				<ul>
-					<li>The file to uploaded should be a single page excel document (.xls)</li>
-					<li>For  transaction upload  the excel collumns should be in the following order
-						<b>CUSTOMER EMAIL,CUSTOMER PROFILE/ OCCUPATION,Sending to name,Sending to address,Phone,Email,SOURCE OF FUNDS (Senders only to provide),PURPOSE OF THE CASH TRANSFER ACTIVITY,RELATIONSHIP BETWEEN SENDER(S) & RECEIVER(S),SUPPORTING EVIDENCE (Yes/ No)-DOCUMENTATION PROVIDED,ADDITIONAL COMMENTS e.g. Reasons for reporting transaction as suspicious.]</b>
-					</li>
-					<li>
-						<b>Click <a href="{{url('/')}}/downloadFile">Here</a> to download the sample data</b>
-					</li>
-				</ul>
-				<div>				
-				</div>
-			</div>
-		</div>
 	</div>
 </div>
 @endsection
@@ -201,20 +181,7 @@
 
 	$('#address').html(typeAddress);
 	}
-	  $(function () {
-        $("#chkUploadTransfer").click(function () {
-            if ($(this).is(":checked")) {
-                $("#dvUploadTransfer").show();
-                $("#dvInstraction").show();   
-                $("#dvForm").hide();
-
-            } else {
-                $("#dvUploadTransfer").hide();
-                $("#dvForm").show();
-                $("#dvInstraction").hide();
-            }
-        });
-    });
+	  
 	  function setCurrency(){
 	var type=$('#type').val();
 	var from_currency;

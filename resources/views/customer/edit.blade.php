@@ -22,11 +22,15 @@
 			@csrf
 			<input type="hidden" name="_method" value="PUT">
 			<div class="form-row">
-			<div class="form-group col-sm-6">
+			<div class="form-group col-sm-4">
 				<label>First Name</label>
 				<input type="text" name="first_name" class="form-control @error('first_name') is-invalid @enderror" value="{{$customer->first_name}}">
 			</div>
-			<div class="form-group col-sm-6">
+			<div class="form-group col-sm-4">
+				<label>Middle Name</label>
+				<input type="text" name="middle_name" value="{{$customer->middle_name}}" class="form-control @error('middle_name') is-invalid @enderror">
+			</div>
+			<div class="form-group col-sm-4">
 				<label>Last Name</label>
 				<input type="text" name="last_name" class="form-control @error('last_name') is-invalid @enderror" value="{{$customer->last_name}}">
 			</div>

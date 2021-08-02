@@ -83,7 +83,6 @@ class TransferIndexExcelExport implements ShouldAutoSize, WithMultipleSheets
                     return $query;
                 })
                 ->where('type','=','Receiving Funds')
-                ->orderBy('created_at','desc')
                 ->whereIn('branch_id', explode(',', Auth::user()->permission->branches))
                 ->groupBy('customer_id')
                 ->get();
@@ -189,7 +188,6 @@ class TransferIndexExcelExport implements ShouldAutoSize, WithMultipleSheets
                     return $query;
                 })
                 ->where('type','=','Sending Funds')
-                ->orderBy('created_at','desc')
                 ->whereIn('branch_id', explode(',', Auth::user()->permission->branches))
                 ->groupBy('customer_id')
                 ->get();

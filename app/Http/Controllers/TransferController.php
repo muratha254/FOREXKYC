@@ -17,6 +17,8 @@ use Response;
 use Auth;
 use Illuminate\Support\Facades\Gate;
 use App\Exports\CustomerTransferExport;
+use DateTime;
+use Carbon\Carbon;
 
 class TransferController extends Controller
 {
@@ -196,7 +198,7 @@ class TransferController extends Controller
             }   
             if($input['transfer_provider']=='Money Gram'){
                 $name=explode(' ', $row[4]);
-                $customerD=['first_name'=>$name['0']?? 'Unknown', 'last_name'=>$name['1']?? 'Unknown', 'comment'=>'Auto generated from excel import','user_id'=>Auth::user()->id,'kyc_user'=>Auth::user()->id, 'last_kyc'=>date('Y-m-d')];
+                $customerD=['first_name'=>$name['0']?? 'Unknown', 'middle_name'=>$name['1']?? '', 'last_name'=>$name['2']?? '', 'comment'=>'Auto generated from excel import','user_id'=>Auth::user()->id,'kyc_user'=>Auth::user()->id, 'last_kyc'=>date('Y-m-d')];
                 $customer=Customer::create($customerD);
                 if($row[7] =='MoneyGram Receive'){
                     $type='Receiving Funds';
@@ -220,12 +222,78 @@ class TransferController extends Controller
                 $customerD=['first_name'=>$name['0']?? 'Unknown', 'last_name'=>$name['1']?? 'Unknown', 'comment'=>'Auto generated from excel import','user_id'=>Auth::user()->id,'kyc_user'=>Auth::user()->id, 'last_kyc'=>date('Y-m-d')];
 
                 $customer=Customer::create($customerD);
-                $transferD=['branch_id'=>$input['branch_id'], 'customer_id'=>$customer->id, 'transfer_provider'=>'Western Union', 'number'=>$row[7], 'type'=>$input['type'], 'amount'=>$row[18], 'date'=>$input['date'], 'time'=>date('H:i:s'), 'sending_to_address'=>$row[7], 'receiving_from_address'=>$row[8],'sending_to_name'=>$row[7],'receiving_from_name'=>$row[8],'comments'=>'Auto generated from excel import', 'user_id'=>Auth::user()->id];
+                $transferD=['branch_id'=>$input['branch_id'], 'customer_id'=>$customer->id, 'transfer_provider'=>'Western Union', 'number'=>$row[6], 'type'=>$input['type'], 'amount'=>$row[14], 'date'=>$input['date'], 'time'=>date('H:i:s'), 'sending_to_address'=>$row[8], 'receiving_from_address'=>$row[7],'sending_to_name'=>$row[8],'receiving_from_name'=>$row[7],'comments'=>'Auto generated from excel import', 'user_id'=>Auth::user()->id];
                 $transfer=Transfer::create($transferD);
 
             }
             $x++;
           }
+
+        return redirect('/transfer')->with('status','Import was completed succesfully');
+    }
+
+
+
+
+
+    public function importSingleSave(Request $request)
+    {
+        $input=$request->all();
+        if(!isset($input['file'])){
+            return redirect('/importTransfer')->with('status','An excel file was not uploaded as required');
+        }
+
+        foreach($request->file('file') as $file)
+        {    
+        $rows = Excel::toArray(new TransferImport, $file);
+        $name=explode(' ', $rows[0][5][1]);
+        $customerD=array();
+        $customerD=['first_name'=>$name['0']?? 'Unknown','middle_name'=>$name['1']?? '', 'last_name'=>$name['2']?? '', 'comment'=>'Auto generated from excel import','user_id'=>Auth::user()->id,'kyc_user'=>Auth::user()->id, 'last_kyc'=>date('Y-m-d')];
+        $customer=Customer::create($customerD);
+/*        dd($rows);*/
+        for($x=0;$x<count($rows); $x++){
+
+            $transferD=array();
+            if(stripos($rows[$x][2][1], 'mg')!==false){
+               $input['transfer_provider']='Money Gram'; 
+            }
+            elseif(stripos($rows[$x][2][1], 'wu')!==false){
+               $input['transfer_provider'] ='Western Union';
+            }
+            else{
+               $input['transfer_provider'] ='Not set';
+            }
+
+            if(stripos($rows[$x][1][1], 'garden')!==false){
+               $input['branch_id']=1; 
+            }
+            elseif(stripos($rows[$x][1][1], 'junction')!==false){
+               $input['branch_id'] =2;
+            }
+            elseif(stripos($rows[$x][1][1], 'two')!==false){
+               $input['branch_id'] =3;
+            }
+            else{
+                $input['branch_id'] =NULL;
+            }
+
+            if(stripos($rows[$x][3][1], 'send')!==false){
+               $input['type']='Sending Funds'; 
+            }
+            elseif(stripos($rows[$x][3][1], 'receive')!==false){
+               $input['type']='Receiving Funds'; 
+            }
+            else{
+               $input['type'] ='Not set';
+            }
+
+            $input['date'] = Carbon::parse($rows[$x][4][1])->format('Y-m-d');
+            $transferD=['branch_id'=>$input['branch_id'], 'customer_id'=>$customer->id, 'transfer_provider'=>$input['transfer_provider'], 'number'=>$rows[$x][2][1], 'type'=>$input['type'], 
+                'amount'=>(int)preg_replace('/[^0-9.]+/', '', $rows[$x][3][1]), 'date'=>$input['date'], 'time'=>'00:00:00', 'sending_to_address'=>$rows[$x][10][1], 'receiving_from_address'=>$rows[$x][10][1],'sending_to_name'=>$rows[$x][6][1],'receiving_from_name'=>$rows[$x][6][1],'sending_to_phone'=>$rows[$x][7][1],'receiving_from_phone'=>$rows[$x][7][1],'source_of_funds'=>$rows[$x][11][1], 'purpose_of_transfer'=>$rows[$x][12][1], 'occupation'=>$rows[$x][10][1], 'relationship'=>$rows[$x][13][1], 'comments'=>$rows[$x][15][1], 'user_id'=>Auth::user()->id];
+                $transfer=Transfer::create($transferD);
+            }
+        }
+
 
         return redirect('/transfer')->with('status','Import was completed succesfully');
     }
@@ -250,34 +318,12 @@ class TransferController extends Controller
         ]);
         
         $input=$request->all();
-        if(isset($input['excelUpload']) && $input['excelUpload']==1){
-            $rows = Excel::toArray(new TransferImport, $request->file('file'));
-            // dd($rows);
-            for($x=0;$x<count($rows); $x++){
-                // dd((int)preg_replace('/[^0-9.]+/', '', $rows[$x][3][1]));
-
-            $name=explode(' ', $rows[$x][5][1]);
-            $customerD=array();
-            $transferD=array();
-            $customerD=['first_name'=>$name['0']?? 'Unknown', 'last_name'=>$name['1']?? 'Unknown', 'comment'=>'Auto generated from excel import','user_id'=>Auth::user()->id,'kyc_user'=>Auth::user()->id, 'last_kyc'=>date('Y-m-d')];
-                $customer=Customer::create($customerD);
-                $transferD=['branch_id'=>$input['branch_id'], 'customer_id'=>$customer->id, 'transfer_provider'=>$input['transfer_provider'], 'number'=>$rows[$x][2][1], 'type'=>$input['type'], 
-                'amount'=>(int)preg_replace('/[^0-9.]+/', '', $rows[$x][3][1]), 'date'=>$input['date'], 'time'=>$input['time'], 'sending_to_address'=>$rows[$x][10][1], 'receiving_from_address'=>$rows[$x][10][1],'sending_to_name'=>$rows[$x][6][1],'receiving_from_name'=>$rows[$x][6][1],'sending_to_phone'=>$rows[$x][7][1],'receiving_from_phone'=>$rows[$x][7][1],'source_of_funds'=>$rows[$x][11][1], 'purpose_of_transfer'=>$rows[$x][12][1], 'occupation'=>$rows[$x][10][1], 'relationship'=>$rows[$x][13][1], 'comments'=>$rows[$x][15][1], 'user_id'=>Auth::user()->id];
-                $transfer=Transfer::create($transferD);
-
-            }
-            
-            
-        }
-        else{
         $input['user_id']=Auth::user()->id;
         $file=$request->file('supporting_evidence');
         if(isset($file)){
                 $input['supporting_evidence']= 'storage/app/'.$request->file('supporting_evidence')->store('uploads');
         }
         $transfer=Transfer::create($input);
-    }
-        
         return redirect('/transfer/'.$transfer->id);
     }
 

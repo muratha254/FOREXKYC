@@ -18,7 +18,7 @@ class CreateTransfersTable extends Migration
             $table->integer('branch_id');
             $table->integer('customer_id');
             $table->string('transfer_provider');
-            $table->string('number');
+            $table->string('number')->nullable();
             $table->string('type');
             $table->integer('amount');
             $table->string('date');
@@ -37,7 +37,9 @@ class CreateTransfersTable extends Migration
             $table->string('supporting_evidence', 1000)->nullable();
             $table->string('comments',1000)->nullable();
             $table->integer('user_id');
-            $table->integer('local')->nullable();        
+            $table->integer('local')->nullable();  
+            $table->strings('country')->nullable();  
+            $table->strings('operator')->nullable();      
             $table->timestamps();
             $table->softDeletes();
         });

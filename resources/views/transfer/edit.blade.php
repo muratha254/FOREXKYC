@@ -94,6 +94,21 @@
 			</div>
 
 			<div id="address"></div>
+			<div class="form-row">
+				<div class="col-sm-6">
+				  <div class="form-group">
+				<label>Country</label>
+				<input type="text" name="country" value="{{$transfer->country}}" class="form-control @error('country') is-invalid @enderror">
+			    </div>
+				</div>
+				<div class="col-sm-6">
+				 <div class="form-group">
+				<label>Operator</label>
+				<input type="text" name="operator" value="{{$transfer->operator}}" class="form-control @error('operator') is-invalid @enderror">
+				</div>
+				</div>
+				
+			</div>
 
 			<div class="form-group">
 				<label>Source of Funds</label>
@@ -119,6 +134,11 @@
 				<label>Comments</label>
 				<textarea name="comments" class="form-control @error('comments') is-invalid @enderror">{{$transfer->comments}}</textarea>
 			</div>
+
+			
+			
+			
+
 			@if(config('app.local') == true)
 			<input type="hidden" name="local" value="1">
 			@endif

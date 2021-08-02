@@ -9,7 +9,7 @@ class Transfer extends Model
 {
     
     use SoftDeletes;
-    protected $fillable=['branch_id', 'customer_id', 'transfer_provider', 'number', 'type', 'amount', 'date', 'time', 'sending_to_address', 'sending_to_phone', 'sending_to_email', 'receiving_from_address', 'receiving_from_phone', 'receiving_from_email', 'source_of_funds', 'purpose_of_transfer', 'relationship', 'supporting_evidence', 'comments','sending_to_name','receiving_from_name', 'user_id','local'];
+    protected $fillable=['branch_id', 'customer_id', 'transfer_provider', 'number', 'type', 'amount', 'date', 'time', 'sending_to_address', 'sending_to_phone', 'sending_to_email', 'receiving_from_address', 'receiving_from_phone', 'receiving_from_email', 'source_of_funds', 'purpose_of_transfer', 'relationship', 'supporting_evidence', 'comments','sending_to_name','receiving_from_name', 'user_id','local','country','operator'];
     protected $table='transfers';
 
     public function customer(){

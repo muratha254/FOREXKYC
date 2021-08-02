@@ -172,6 +172,7 @@ Route::get('/transfer/{id}/excel', 'TransferController@excel')->name('tranferExc
 Route::get('/transfer/{id}/create', 'TransferController@create')->name('createTransfer');
 Route::get('/importTransfer', 'TransferController@import')->name('importTransfer');
 Route::post('/transferImport/save', 'TransferController@importSave')->name('importTransferSave');
+Route::post('/transferImport/single/save', 'TransferController@importSingleSave')->name('importTransferSingleSave');
 /**
  * @filtered Returns the filtered collection of transfers
  * @param startDate Start date for the date range
