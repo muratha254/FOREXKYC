@@ -17,7 +17,8 @@ class CreateTransfersTable extends Migration
             $table->id();
             $table->integer('branch_id');
             $table->integer('customer_id');
-            $table->string('transfer_provider_id');
+            $table->string('transfer_provider')->nullable();
+            $table->string('transfer_provider_id')->nullable();
             $table->string('number')->nullable();
             $table->string('type');
             $table->integer('amount');
