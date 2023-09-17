@@ -49,8 +49,7 @@ jobs:
           script: |
             cd /home/junctionforex/public_html/kyc.junctionforex.co.ke
             git pull
-            composer i 
-            cp .env.example .env
+            composer i
             php artisan optimize
             php artisan migrate --force
-            php artisan optimize
+            php artisan optimize 
