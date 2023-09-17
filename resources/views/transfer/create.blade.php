@@ -55,33 +55,13 @@
 			</div>
 			</div>
 
-	<div class="form-row">
-			<div class="form-group col-sm-6">
-				<label>From Currency</label>
-				<div id="currencyFrom"></div>
-			</div>
-			<div class="form-group col-sm-6">
-				<label>Amount</label>
-				<div id="amountFrom"></div>
-				
-			</div>
-			</div>
-			<div class="form-row">
-			<div class="form-group col-sm-6">
-				<label>To Currency</label>
-				<div id="currencyTo"></div>
-			</div>
-			<div class="form-group col-sm-6">
-				<label>Face Amount</label>
-				<div id="to_amount"></div>
-				
-			</div>
-			</div>
 			<div class="form-group">
 				<label>Method of transfer</label>
-				<select name="transfer_provider" value="{{ old('transfer_provider') }}" class="form-control @error('transfer_provider') is-invalid @enderror">
-					<option>Money Gram</option>
-					<option>Western Union</option>
+				<select name="transfer_provider_id" value="{{ old('transfer_provider') }}" class="form-control @error('transfer_provider_id') is-invalid @enderror">
+					<option value="">Select provider</option>
+					@foreach($transferProviders as $transferProvider)
+					<option value="{{$transferProvider->id}}">{{$transferProvider->name}}</option>
+					@endforeach
 				</select>
 			</div>
 			<div>
@@ -120,23 +100,52 @@
 				<label>Purpose of Transfer</label>
 				<input type="text" name="purpose_of_transfer" value="{{ old('purpose_of_transfer') }}" class="form-control @error('purpose_of_transfer') is-invalid @enderror">
 			</div>
-		<div class="form-group">
-				<label>Reference_number</label>
-				<input type="text" name="reference_number" value="{{ old('reference_number') }}" class="form-control @error('reference_number') is-invalid @enderror">
-			</div>
-
 		
 			<div class="form-group">
 				<label>Occupation</label>
 				<input type="text" name="occupation" value="{{ old('occupation') }}" class="form-control @error('occupation') is-invalid @enderror">
 			</div>
 			<div class="form-group">
+				<label>Relationship</label>
+				<input type="text" name="relationship" class="form-control @error('relationship') is-invalid @enderror" value="{{ old('relationship') }}">
+			</div>
+			<legend>Complete if there is no sender receiver relationship</legend>
+			<div class="form-group">
+				<label>How long have they known each other? <small>(include time period)</small></label>
+				<input type="text" name="length_of_relationship" value="{{ old('length_of_relationship') }}" class="form-control @error('length_of_relationship') is-invalid @enderror">
+			</div>
+			<div class="form-group">
+				<label>When and where did they last physically meet? <small>(town, city, country location where they last physically met)</small></label>
+				<input type="text" name="last_physical_meet" value="{{ old('last_physical_meet') }}" class="form-control @error('last_physical_meet') is-invalid @enderror">
+			</div>			
+
+			<div class="form-group">
+				<label>For in- law relationship- <small>(name of relative married to sender/receiver)</small></label>
+				<input type="text" name="inlaw_relative_name" value="{{ old('inlaw_relative_name') }}" class="form-control @error('inlaw_relative_name') is-invalid @enderror">
+			</div>
+
+			<div class="form-group">
+				<label>WHAT IS THE NAME OF THE ACTUAL SENDER?<small>(e.g. Middle East domestic workers sending through employer)</small></label>
+				<input type="text" name="actual_sender" value="{{ old('actual_sender') }}" class="form-control @error('actual_sender') is-invalid @enderror">
+			</div>
+
+			<legend>If frequent send</legend>
+			<div class="form-group">
+				<label>Reason for frequent send/receive transactions <small>(can the client explain?)</small></label>
+				<textarea name="frequent_send_receive_reason" class="form-control @error('frequent_send_receive_reason') is-invalid @enderror">{{ old('frequent_send_receive_reason') }}</textarea>
+			</div>
+
+			<div class="form-group">
 				<label>Upload Supporting documents</label>
 				<input type="file" name="supporting_evidence" value="{{ old('supporting_evidence') }}" class="form-control-file @error('supporting_evidence') is-invalid @enderror">
 			</div>
 			<div class="form-group">
-				<label>Comments</label>
-				<textarea name="comments" value="{{ old('comments') }}" class="form-control @error('comments') is-invalid @enderror"></textarea>
+				<label>Additional comments <small>e.g. Reasons for reporting transaction as suspicious.</small></label>
+				<textarea name="comments" class="form-control @error('comments') is-invalid @enderror">{{ old('comments') }}</textarea>
+			</div>
+			<div class="form-group">
+				<label>Compliance comments <small>(escalation response I.E approved/declined/to be monitored/to provide which supporting  documents next time)</small></label>
+				<textarea name="compliance_comments" class="form-control @error('compliance_comments') is-invalid @enderror">{{ old('compliance_comments') }}</textarea>
 			</div>
 
 			
@@ -173,10 +182,10 @@
 	var type=$('#type').val();
 	var typeAddress;
 	if(type=='Sending Funds'){
-		typeAddress='<div class="form-group"><label>Sending To</label><input type="text" name="sending_to_name" value="{{ old("sending_to_name") }}" class="form-control @error("sending_to_name") is-invalid @enderror"></div><div class="form-row"><div class="form-group col-sm-4"><label>Sending To Address</label><input type="text" name="sending_to_address" value="{{ old("sending_to_address") }}" class="form-control @error("sending_to_address") is-invalid @enderror"></div><div class="form-group col-sm-4"><label>Phone</label><input type="text" name="sending_to_phone" value="{{ old("sending_to_phone") }}" class="form-control @error("sending_to_phone") is-invalid @enderror"></div><div class="form-group col-sm-4"><label>Email</label><input type="text" name="sending_to_email" value="{{ old("sending_to_email") }}" class="form-control @error("sending_to_email") is-invalid @enderror"></div></div>';
+		typeAddress='<div class="form-group"><label>Sending To</label><input type="text" name="sending_to_name" value="{{ old("sending_to_name") }}" class="form-control @error("sending_to_name") is-invalid @enderror"></div><div class="form-row"><div class="form-group col-sm-4"><label>Client Address</label><input type="text" name="sending_to_address" value="{{ old("sending_to_address") }}" class="form-control @error("sending_to_address") is-invalid @enderror"></div><div class="form-group col-sm-4"><label>Phone</label><input type="text" name="sending_to_phone" value="{{ old("sending_to_phone") }}" class="form-control @error("sending_to_phone") is-invalid @enderror"></div><div class="form-group col-sm-4"><label>Email</label><input type="text" name="sending_to_email" value="{{ old("sending_to_email") }}" class="form-control @error("sending_to_email") is-invalid @enderror"></div></div>';
 	}
 	else if(type == 'Receiving Funds'){
-		typeAddress='<div class="form-group"><label>Receiving From</label><input type="text" name="receiving_from_name" value="{{ old("receiving_from_name") }}" class="form-control @error("receiving_from_name") is-invalid @enderror"></div><div class="form-row"><div class="form-group col-sm-4"><label>Receiving From Address</label><input type="text" name="receiving_from_address" value="{{ old("receiving_from_address") }}" class="form-control @error("receiving_from_address") is-invalid @enderror"></div><div class="form-group col-sm-4"><label>Phone</label><input type="text" name="receiving_from_phone" value="{{ old("receiving_from_phone") }}" class="form-control @error("receiving_from_phone") is-invalid @enderror"></div><div class="form-group col-sm-4"><label>Email</label><input type="text" name="receiving_from_email" value="{{ old("receiving_from_email") }}" class="form-control @error("receiving_from_email") is-invalid @enderror"></div></div>';		
+		typeAddress='<div class="form-group"><label>Receiving From</label><input type="text" name="receiving_from_name" value="{{ old("receiving_from_name") }}" class="form-control @error("receiving_from_name") is-invalid @enderror"></div><div class="form-row"><div class="form-group col-sm-4"><label>Client Address</label><input type="text" name="receiving_from_address" value="{{ old("receiving_from_address") }}" class="form-control @error("receiving_from_address") is-invalid @enderror"></div><div class="form-group col-sm-4"><label>Phone</label><input type="text" name="receiving_from_phone" value="{{ old("receiving_from_phone") }}" class="form-control @error("receiving_from_phone") is-invalid @enderror"></div><div class="form-group col-sm-4"><label>Email</label><input type="text" name="receiving_from_email" value="{{ old("receiving_from_email") }}" class="form-control @error("receiving_from_email") is-invalid @enderror"></div></div>';		
 	}
 
 	$('#address').html(typeAddress);

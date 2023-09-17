@@ -50,17 +50,13 @@
         	<label>Transfer provider</label>
         	<select name="provider" class="form-control">
         		<option value="All">All providers</option>
-        		@if($filters['provider'] == 'Money Gram')
-        		<option value="Money Gram" selected="selected">Money Gram</option>
-        		@else
-        		<option value="Money Gram">Money Gram</option>
-        		@endif
-
-        		@if($filters['provider'] == 'Western Union')
-        		<option value="Western Union" selected="selected">Western Union</option>
-        		@else
-        		<option value="Western Union">Western Union</option>
-        		@endif
+        		@foreach($transferProviders as $transferProvider)
+        			@if($transferProvider->id == $filters['provider'])
+					<option value="{{$transferProvider->id}}" selected="selected">{{$transferProvider->name}}</option>
+					@else
+					<option value="{{$transferProvider->id}}">{{$transferProvider->name}}</option>
+					@endif
+				@endforeach
         	</select>
         </div>
         <div class="form-group col-sm-2">
@@ -125,7 +121,7 @@
 				</td>
 					<td>{{$transfer->branch->name}}</td>
 					<td>{{$transfer->type}}</td>
-					<td>{{$transfer->transfer_provider}}</td>
+					<td>{{$transfer->transferProvider->name??'Not Set'}}</td>
 					<td>Kes.{{number_format($transfer->amount,2)}}</td>
 					<td>{{$transfer->user->name}}</td>
 					<td><a class="btn btn-info btn-sm" href="{{url('/')}}/transfer/{{$transfer->id}}"><i class="fa fa-eye"></i> view</a></td>

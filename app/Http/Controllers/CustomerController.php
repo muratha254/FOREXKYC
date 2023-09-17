@@ -92,7 +92,6 @@ class CustomerController extends Controller
         $validatedData = $request->validate([
             'first_name'=> 'required',
             'last_name'=> 'required',
-            'email'=> 'unique:customers',
             'phone'=> 'required|unique:customers',
             'occupation'=> 'required',
             'type'=> 'required',

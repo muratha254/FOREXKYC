@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use App\Models\Transfer;
+use App\Models\TransferProvider;
 use App\Models\Customer;
 use App\Models\Branch;
 use App\Models\Currency;
@@ -74,10 +75,62 @@ class TransferController extends Controller
         $clonedQuery2 = clone $query;
         $totalReceiving=$clonedQuery2->where('type','=','Receiving Funds')->sum('amount');
         $branches=Branch::all();
+        $transferProviders=TransferProvider::all();
         
-        return view('transfer.index', compact('transfers','branches','filters','date','totalSending','totalReceiving'));
+        return view('transfer.index', compact('transfers','branches','filters','date','totalSending','totalReceiving','transferProviders'));
     }
 
+    public function escalatedindex()
+    {
+        //
+        
+        $filters=array();
+        $branch_id='All';
+        $type='All';
+        $provider='All';
+        $date=array();
+        $startDate=date('Y-m-01');
+        $startTime=date('00:00:00');
+        $endDate=date('Y-m-t');
+        $endTime=date('23:59:59');
+        return redirect('/escalated/transfer/filtered/'.$startDate.'/'.$startTime.'/'.$endDate.'/'.$endTime.'/'.$branch_id.'/'.$type.'/'.$provider);
+    }
+
+    public function escalatedFilter(Request $request){
+        $input=$request->all();
+        $dates=explode(' ', $input['datetimes']);
+        $startDate=$dates[0];
+        $startTime=$dates[1];
+        $endDate=$dates[3];
+        $endTime=$dates[4];
+        $branch_id=$input['branch_id'];
+        $type=$input['type'];
+        $provider=$input['provider'];
+        return redirect('/escalated/transfer/filtered/'.$startDate.'/'.$startTime.'/'.$endDate.'/'.$endTime.'/'.$branch_id.'/'.$type.'/'.$provider);
+    }
+
+    public function escalatedFiltered($startDate, $startTime, $endDate, $endTime,$branch_id,$type, $provider){
+
+        $filters=array();
+        $filters['branch_id']=$branch_id;
+        $filters['type']=$type;
+        $filters['provider']=$provider;
+        $date=array();
+        $date['startDate']=$startDate;
+        $date['startTime']=$startTime;
+        $date['endDate']=$endDate;
+        $date['endTime']=$endTime;
+        $query=$this->generateEscalatedQuery($startDate, $startTime, $endDate, $endTime,$branch_id,$type,$provider);
+        $transfers=$query->paginate(20);
+        $clonedQuery = clone $query;
+        $totalSending=$clonedQuery->where('type','=','Sending Funds')->sum('amount');
+        $clonedQuery2 = clone $query;
+        $totalReceiving=$clonedQuery2->where('type','=','Receiving Funds')->sum('amount');
+        $branches=Branch::all();
+        $transferProviders=TransferProvider::all();
+        
+        return view('transfer.escalatedIndex', compact('transfers','branches','filters','date','totalSending','totalReceiving','transferProviders'));
+    }
     // public function indexExcel($startDate, $startTime, $endDate, $endTime,$branch_id,$type,$provider)
     // {   
     //     if (Gate::denies('generate_excel_reports', Auth()->user())) {
@@ -103,7 +156,7 @@ class TransferController extends Controller
         if($branch_id=='All'){ $branch_id = false; }
         if($type=='All'){ $type = false; }
         if($provider=='All'){ $provider = false; }
-
+ 
         $query=Transfer::whereBetween('created_at', [$startTimeStamp, $endTimeStamp])
                 ->when($branch_id, function ($query, $branch_id) {
                     return $query->where('branch_id', '=', $branch_id);
@@ -116,10 +169,40 @@ class TransferController extends Controller
                     return $query;
                 })
                 ->when($provider, function ($query, $provider) {
-                    return $query->where('transfer_provider', '=', $provider);
+                    return $query->where('transfer_provider_id', '=', $provider);
                 }, function ($query) {
                     return $query;
                 })
+                ->whereIn('branch_id', explode(',', Auth::user()->permission->branches))
+                ->orderBy('created_at','desc');
+        return $query;
+    }
+
+    public function generateEscalatedQuery($startDate, $startTime, $endDate, $endTime,$branch_id,$type,$provider){
+        
+        $startTimeStamp=$startDate.' '.$startTime;
+        $endTimeStamp=$endDate.' '.$endTime;
+        if($branch_id=='All'){ $branch_id = false; }
+        if($type=='All'){ $type = false; }
+        if($provider=='All'){ $provider = false; }
+ 
+        $query=Transfer::whereBetween('created_at', [$startTimeStamp, $endTimeStamp])
+                ->when($branch_id, function ($query, $branch_id) {
+                    return $query->where('branch_id', '=', $branch_id);
+                }, function ($query) {
+                    return $query;
+                })
+                ->when($type, function ($query, $type) {
+                    return $query->where('type', '=', $type);
+                }, function ($query) {
+                    return $query;
+                })
+                ->when($provider, function ($query, $provider) {
+                    return $query->where('transfer_provider_id', '=', $provider);
+                }, function ($query) {
+                    return $query;
+                })
+                ->whereNotNull('compliance_comments')
                 ->whereIn('branch_id', explode(',', Auth::user()->permission->branches))
                 ->orderBy('created_at','desc');
         return $query;
@@ -139,7 +222,8 @@ class TransferController extends Controller
         $customer=Customer::find($id);
         $branches=Branch::all();
         $currencies =Currency::all();
-        return view('transfer.create',compact('customer','branches','currencies'));
+        $transferProviders=TransferProvider::all();
+        return view('transfer.create',compact('customer','branches','currencies','transferProviders'));
     }
 
     public function pdf($id)
@@ -156,7 +240,7 @@ class TransferController extends Controller
 
     public function excel($id)
     {
-        $transfer=Transfer::find($id);
+        $transfer=Transfer::find($id); 
         return (new TransferExport($id))->download('Transfer-'.$id.' -'.$transfer->customer->name.'-'.$transfer->date.'.xlsx');
     }
 
@@ -169,7 +253,8 @@ class TransferController extends Controller
     public function import()
     {
         $branches=Branch::all();
-        return view('transfer.import',compact('branches'));
+        $transferProviders=TransferProvider::all();
+        return view('transfer.import',compact('branches','transferProviders'));
     }
 
 
@@ -196,7 +281,8 @@ class TransferController extends Controller
                 $isFirst = false;
                 continue;
             }   
-            if($input['transfer_provider']=='Money Gram'){
+            $transferProvider=TransferProvider::find($input['transfer_provider_id']);
+            if($transferProvider->name=='Money Gram'){
                 $name=explode(' ', $row[4]);
                 $customerD=['first_name'=>$name['0']?? 'Unknown', 'middle_name'=>$name['1']?? '', 'last_name'=>$name['2']?? '', 'comment'=>'Auto generated from excel import','user_id'=>Auth::user()->id,'kyc_user'=>Auth::user()->id, 'last_kyc'=>date('Y-m-d')];
                 $customer=Customer::create($customerD);
@@ -207,24 +293,25 @@ class TransferController extends Controller
                     $type='Sending Funds';
                 }
 
-                $transferD=['branch_id'=>$input['branch_id'], 'customer_id'=>$customer->id, 'transfer_provider'=>'Money Gram', 'number'=>$row[5], 'type'=>$type, 'amount'=>$row[9], 'date'=>$input['date'], 'time'=>date('H:i:s'), 'sending_to_address'=>$row[13], 'receiving_from_address'=>$row[13],'comments'=>'Auto generated from excel import', 'user_id'=>Auth::user()->id];
+                $transferD=['branch_id'=>$input['branch_id'], 'customer_id'=>$customer->id, 'transfer_provider_id'=>$transferProvider->id, 'number'=>$row[5], 'type'=>$type, 'amount'=>$row[15], 'date'=>$input['date'], 'time'=>date('H:i:s'), 'sending_to_address'=>$row[13], 'receiving_from_address'=>$row[13],'comments'=>'Auto generated from excel import', 'user_id'=>Auth::user()->id];
                 $transfer=Transfer::create($transferD);
             }
-            elseif($input['transfer_provider']=='Western Union'){
+            elseif($transferProvider->name=='Western Union'){
 
                 if($input['type']=='Receiving Funds'){
                     $name=explode(' ', $row[7]);
+                    $amount=$row[21];
                 }
                 else{
                     $name=explode(' ', $row[8]);
+                    $amount=$row[19];
                 }
 
-                $customerD=['first_name'=>$name['0']?? 'Unknown', 'last_name'=>$name['1']?? 'Unknown', 'comment'=>'Auto generated from excel import','user_id'=>Auth::user()->id,'kyc_user'=>Auth::user()->id, 'last_kyc'=>date('Y-m-d')];
+                $customerD=['first_name'=>$name['0']?? 'Unknown', 'middle_name'=>$name['1']?? '', 'last_name'=>$name['2']?? '', 'comment'=>'Auto generated from excel import','user_id'=>Auth::user()->id,'kyc_user'=>Auth::user()->id, 'last_kyc'=>date('Y-m-d')];
 
                 $customer=Customer::create($customerD);
-                $transferD=['branch_id'=>$input['branch_id'], 'customer_id'=>$customer->id, 'transfer_provider'=>'Western Union', 'number'=>$row[6], 'type'=>$input['type'], 'amount'=>$row[14], 'date'=>$input['date'], 'time'=>date('H:i:s'), 'sending_to_address'=>$row[8], 'receiving_from_address'=>$row[7],'sending_to_name'=>$row[8],'receiving_from_name'=>$row[7],'comments'=>'Auto generated from excel import', 'user_id'=>Auth::user()->id];
+                $transferD=['branch_id'=>$input['branch_id'], 'customer_id'=>$customer->id, 'transfer_provider_id'=>$transferProvider->id, 'number'=>$row[6], 'type'=>$input['type'], 'amount'=>$amount, 'date'=>$input['date'], 'time'=>date('H:i:s'), 'sending_to_address'=>$row[7], 'receiving_from_address'=>$row[8],'sending_to_name'=>$row[7],'receiving_from_name'=>$row[8],'comments'=>'Auto generated from excel import', 'user_id'=>Auth::user()->id];
                 $transfer=Transfer::create($transferD);
-
             }
             $x++;
           }
@@ -255,13 +342,15 @@ class TransferController extends Controller
 
             $transferD=array();
             if(stripos($rows[$x][2][1], 'mg')!==false){
-               $input['transfer_provider']='Money Gram'; 
+                $transferProvider=TransferProvider::where('name','like','%Money Gram%')->first();
+               $input['transfer_provider_id']=$transferProvider->id; 
             }
             elseif(stripos($rows[$x][2][1], 'wu')!==false){
-               $input['transfer_provider'] ='Western Union';
+                $transferProvider=TransferProvider::where('name','like','%Western Union%')->first();
+               $input['transfer_provider_id'] =$transferProvider->id;
             }
             else{
-               $input['transfer_provider'] ='Not set';
+               $input['transfer_provider_id'] =null;
             }
 
             if(stripos($rows[$x][1][1], 'garden')!==false){
@@ -288,8 +377,81 @@ class TransferController extends Controller
             }
 
             $input['date'] = Carbon::parse($rows[$x][4][1])->format('Y-m-d');
-            $transferD=['branch_id'=>$input['branch_id'], 'customer_id'=>$customer->id, 'transfer_provider'=>$input['transfer_provider'], 'number'=>$rows[$x][2][1], 'type'=>$input['type'], 
+            $transferD=['branch_id'=>$input['branch_id'], 'customer_id'=>$customer->id, 'transfer_provider_id'=>$input['transfer_provider_id'], 'number'=>$rows[$x][2][1], 'type'=>$input['type'], 
                 'amount'=>(int)preg_replace('/[^0-9.]+/', '', $rows[$x][3][1]), 'date'=>$input['date'], 'time'=>'00:00:00', 'sending_to_address'=>$rows[$x][10][1], 'receiving_from_address'=>$rows[$x][10][1],'sending_to_name'=>$rows[$x][6][1],'receiving_from_name'=>$rows[$x][6][1],'sending_to_phone'=>$rows[$x][7][1],'receiving_from_phone'=>$rows[$x][7][1],'source_of_funds'=>$rows[$x][11][1], 'purpose_of_transfer'=>$rows[$x][12][1], 'occupation'=>$rows[$x][10][1], 'relationship'=>$rows[$x][13][1], 'comments'=>$rows[$x][15][1], 'user_id'=>Auth::user()->id];
+                $transfer=Transfer::create($transferD);
+            }
+        }
+
+
+        return redirect('/transfer')->with('status','Import was completed succesfully');
+    }
+
+    public function importNewSingleSave(Request $request)
+    {
+        $input=$request->all();
+        if(!isset($input['file'])){
+            return redirect('/importTransfer')->with('status','An excel file was not uploaded as required');
+        }
+
+        foreach($request->file('file') as $file)
+        {    
+        $rows = Excel::toArray(new TransferImport, $file);
+        $name=explode(' ', $rows[0][7][1]);
+        $customerD=array();
+        $customerD=['first_name'=>$name['0']?? 'Unknown','middle_name'=>$name['1']?? '', 'last_name'=>$name['2']?? '', 'comment'=>'Auto generated from excel import','user_id'=>Auth::user()->id,'kyc_user'=>Auth::user()->id, 'last_kyc'=>date('Y-m-d'), 'email'=>$rows[0][12][1], 'phone'=>$rows[0][11][1], 'address'=>$rows[0][10][1]];
+        $customer=Customer::create($customerD);
+/*        dd($rows);*/
+        for($x=0;$x<count($rows); $x++){
+
+            $transferD=array();
+            if(stripos($rows[$x][3][1], 'mg')!==false){
+                dd('here');
+                $transferProvider=TransferProvider::where('name','like','%Money Gram%')->first();
+               $input['transfer_provider_id']=$transferProvider->id; 
+            }
+            elseif(stripos($rows[$x][3][1], 'wu')!==false){
+                $transferProvider=TransferProvider::where('name','like','%Western Union%')->first();
+               $input['transfer_provider_id'] =$transferProvider->id;
+            }
+            else{
+               $input['transfer_provider_id'] =null;
+            }
+            
+            if($input['transfer_provider_id'] ==null){
+               dd("kindly check the document formatting before upload. Ensure you are using the prefix MG or WU on the transaction number.");
+            }
+            
+            if(stripos($rows[$x][1][1], 'garden')!==false){
+               $input['branch_id']=1; 
+            }
+            elseif(stripos($rows[$x][1][1], 'junction')!==false){
+               $input['branch_id'] =2;
+            }
+            elseif(stripos($rows[$x][1][1], 'two')!==false){
+               $input['branch_id'] =3;
+            }
+            else{
+                $input['branch_id'] =NULL;
+            }
+
+            if(stripos($rows[$x][4][1], 'send')!==false){
+               $input['type']='Sending Funds'; 
+               $input['amount']=(int)preg_replace('/[^0-9.]+/', '', $rows[$x][5][1]);
+               $input['sending_to_name']=$rows[$x][9][1];
+            }
+            elseif(stripos($rows[$x][4][1], 'receiv')!==false){
+               $input['type']='Receiving Funds'; 
+               $input['amount']=(int)preg_replace('/[^0-9.]+/', '', $rows[$x][6][1]);
+               $input['receiving_from_name']=$rows[$x][8][1];
+            }
+            else{
+               $input['type'] ='Not set';
+            }
+
+            $input['date'] = Carbon::createFromFormat('d/m/Y',$rows[$x][2][1])->format('Y-m-d');
+            $transferD=['branch_id'=>$input['branch_id'], 'customer_id'=>$customer->id, 'transfer_provider_id'=>$input['transfer_provider_id'], 'number'=>$rows[$x][3][1], 'type'=>$input['type'], 
+                'amount'=>$input['amount'], 'date'=>$input['date'], 'time'=>'00:00:00', 'sending_to_name'=> $input['sending_to_name']??'','receiving_from_name'=>$input['receiving_from_name']??'', 'source_of_funds'=>$rows[$x][14][1], 'purpose_of_transfer'=>$rows[$x][15][1], 'occupation'=>$rows[$x][13][1], 'relationship'=>$rows[$x][16][1], 'comments'=>$rows[$x][25][1], 'user_id'=>Auth::user()->id,  'length_of_relationship'=>$rows[$x][18][1], 'last_physical_meet'=>$rows[$x][19][1], 'inlaw_relative_name'=>$rows[$x][20][1], 'frequent_send_receive_reason'=>$rows[$x][23][1], 'compliance_comments'=>$rows[$x][26][1]];
                 $transfer=Transfer::create($transferD);
             }
         }
@@ -311,7 +473,7 @@ class TransferController extends Controller
         $validatedData = $request->validate([
         'branch_id'=> 'required',
         'customer_id'=> 'required',
-        'transfer_provider'=> 'required',
+        'transfer_provider_id'=> 'required',
         'type'=> 'required',
         'date'=> 'required',
         'time'=> 'required',
@@ -356,8 +518,8 @@ class TransferController extends Controller
         $transfer=Transfer::findorfail($id);
         $customer=Customer::find($id);
         $branches=Branch::all();
-        
-        return view('transfer.edit', compact('transfer','customer','branches'));
+        $transferProviders=TransferProvider::all();
+        return view('transfer.edit', compact('transfer','customer','branches','transferProviders'));
     }
 
     /**
@@ -373,7 +535,7 @@ class TransferController extends Controller
         $validatedData = $request->validate([
         'branch_id'=> 'required',
         'customer_id'=> 'required',
-        'transfer_provider'=> 'required',
+        'transfer_provider_id'=> 'required',
         'number'=> 'required',
         'type'=> 'required',
         'amount'=> 'required',

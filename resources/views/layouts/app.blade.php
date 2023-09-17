@@ -100,6 +100,10 @@
             @endcan
             
             @can('mark_as_suspicious', auth()->user())
+            <li><a href="{{url('/')}}/escalated/transfer/filtered/{{date('Y-m-01')}}/{{'00:00:00'}}/{{date('Y-m-d')}}/{{'23:59:59'}}/All/All/All" class="navio"> Escalated Transactions</a></li>
+            @endcan
+
+            @can('mark_as_suspicious', auth()->user())
             <li><a href="{{url('/')}}/suspicious" class="navio"> Suspicious Transactions</a></li>
             @endcan
             
@@ -117,6 +121,10 @@
             
             @can('branch_permissions', auth()->user())
             <li><a href="{{url('/')}}/branch" class="navio"> Branches</a></li>
+            @endcan
+
+            @can('branch_permissions', auth()->user())
+            <li><a href="{{url('/')}}/transferProvider" class="navio"> Providers</a></li>
             @endcan
             
             @can('user_permissions', auth()->user())

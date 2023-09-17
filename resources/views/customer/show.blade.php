@@ -60,7 +60,7 @@
 						<td><a href="{{url('/')}}/{{$idDocument->scan}}" target="_blank"> <i class="fa fa-file-pdf"></i> {{$idDocument->type}} </a>
 
 
-							<form action="/idDocument/{{$idDocument->id}}" method="POST" style="position: absolute; display:contents;">
+							<form action="{{url('/')}}/idDocument/{{$idDocument->id}}" method="POST" style="position: absolute; display:contents;">
 								@csrf
 								@method('DELETE')
 								@can('delete_customer', auth()->user())
@@ -76,6 +76,11 @@
 						<td colspan="2">Please upload an ID document <a class="btn btn-sm btn-info" data-toggle="modal" data-target="#idDocument"> Upload scan </a></td>
 					</tr>
 					@endif
+
+					<tr>
+						<th>Address</th>
+						<td>{{$customer->address}}</td>
+					</tr>
 
 					<tr>
 						<th>Comment</th>
@@ -147,7 +152,7 @@
 					<td>{{date_format(date_create($transfer->date.' '.$transfer->time),'D dS M Y h:i:sa')}}</td>
 					<td>{{$transfer->branch->name}}</td>
 					<td>{{$transfer->type}}</td>
-					<td>{{$transfer->transfer_provider}}</td>
+					<td>{{$transfer->transferProvider->name??'Not Set'}}</td>
 					<td>{{number_format($transfer->amount,2)}}</td>
 					<td><a class="btn btn-info btn-sm" href="{{url('/')}}/transfer/{{$transfer->id}}"><i class="fa fa-eye"></i> view</a></td>
 				</tr>
@@ -212,7 +217,9 @@
         		<label>Type</label>
         		<select name="type" class="form-control">
         			<option>National ID</option>
+        			<option>Military ID</option>
         			<option>Passport</option>
+        			<option>Refugee Card</option>
         		</select>
         	</div>
         	<div class="form-group">

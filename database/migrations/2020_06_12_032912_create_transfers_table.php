@@ -17,7 +17,7 @@ class CreateTransfersTable extends Migration
             $table->id();
             $table->integer('branch_id');
             $table->integer('customer_id');
-            $table->string('transfer_provider');
+            $table->string('transfer_provider_id');
             $table->string('number')->nullable();
             $table->string('type');
             $table->integer('amount');
@@ -38,13 +38,22 @@ class CreateTransfersTable extends Migration
             $table->string('comments',1000)->nullable();
             $table->integer('user_id');
             $table->integer('local')->nullable();  
-            $table->strings('country')->nullable();  
-            $table->strings('operator')->nullable();      
+            $table->string('country')->nullable();  
+            $table->string('operator')->nullable();
+            $table->integer('reference_number');
+            $table->integer('face_amount');
+            $table->string('occupation')->nullable();  
+            $table->string('length_of_relationship')->nullable(); 
+            $table->string('last_physical_meet',500)->nullable(); 
+            $table->string('inlaw_relative_name')->nullable(); 
+            $table->string('actual_sender')->nullable(); 
+            $table->string('frequent_send_receive_reason',500)->nullable(); 
+            $table->string('compliance_comments',500)->nullable();     
             $table->timestamps();
             $table->softDeletes();
         });
     }
-  
+
    
     /**
      * Reverse the migrations.

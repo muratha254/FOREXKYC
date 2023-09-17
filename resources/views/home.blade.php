@@ -157,6 +157,16 @@
                     <td>{{number_format($transfersMGSending,2)}}</td>
                     <td>{{number_format($transfersMGReceiving,2)}}</td>
                 </tr>
+                <tr>
+                    <th>RIA</th>
+                    <td>{{number_format($transfersRIASending,2)}}</td>
+                    <td>{{number_format($transfersRIAReceiving,2)}}</td>
+                </tr>
+                <tr>
+                    <th>World Remit</th>
+                    <td>{{number_format($transfersWRSending,2)}}</td>
+                    <td>{{number_format($transfersWRReceiving,2)}}</td>
+                </tr>
             </tbody>
         </table>
     </div>
@@ -200,6 +210,10 @@ var transfersWUSendingGroup=new Array();
 var transfersWUReceivingGroup=new Array();
 var transfersMGSendingGroup=new Array();
 var transfersMGReceivingGroup=new Array();
+var transfersRIASendingGroup=new Array();
+var transfersRIAReceivingGroup=new Array();
+var transfersWRSendingGroup=new Array();
+var transfersWRReceivingGroup=new Array();
 
 var forexesBuyingGroup=new Array();
 var forexesSellingGroup=new Array();
@@ -212,6 +226,15 @@ transfersWUReceivingGroup[<?php echo $i; ?>]=<?php echo $transfersWUReceivingGro
 transfersMGSendingGroup[<?php echo $i; ?>]=<?php echo $transfersMGSendingGroup->where('monthNum','=',$i+1)->sum('amount');?>;
 
 transfersMGReceivingGroup[<?php echo $i; ?>]=<?php echo $transfersMGReceivingGroup->where('monthNum','=',$i+1)->sum('amount');?>;
+
+transfersRIASendingGroup[<?php echo $i; ?>]=<?php echo $transfersRIASendingGroup->where('monthNum','=',$i+1)->sum('amount');?>;
+
+transfersRIAReceivingGroup[<?php echo $i; ?>]=<?php echo $transfersRIAReceivingGroup->where('monthNum','=',$i+1)->sum('amount');?>;
+
+transfersWRSendingGroup[<?php echo $i; ?>]=<?php echo $transfersWRSendingGroup->where('monthNum','=',$i+1)->sum('amount');?>;
+
+transfersMGReceivingGroup[<?php echo $i; ?>]=<?php echo $transfersMGReceivingGroup->where('monthNum','=',$i+1)->sum('amount');?>;
+
 
 <?php }?>
 
@@ -233,26 +256,50 @@ var transferBarChartData = {
             labels: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov","Dec"],
             datasets: [{
                 label: 'WU Sending',
-                backgroundColor: 'rgba(138, 216, 211, 1)',
+                backgroundColor: 'rgb(235, 208, 53)',
                 stack: 'Stack 0',
                 data:transfersWUSendingGroup 
             }, {
                 label: 'MG Sending',
-                backgroundColor: 'rgba(2, 186, 188, 1)',
+                backgroundColor: 'rgb(223, 33, 39)',
                 stack: 'Stack 0',
                 data:transfersMGSendingGroup 
             },
             {
+                label: 'RIA Sending',
+                backgroundColor: 'rgb(255, 97, 0)',
+                stack: 'Stack 0',
+                data:transfersRIASendingGroup 
+            },
+            {
+                label: 'WR Sending',
+                backgroundColor: 'rgb(96, 70, 132)',
+                stack: 'Stack 0',
+                data:transfersWRSendingGroup 
+            },
+            {
                 label: 'WU Receiving',
-                backgroundColor:'rgba(253, 204, 163, 1)',
+                backgroundColor:'rgba(235, 208, 153, 1)',
                 stack: 'Stack 1',
                 data:transfersWUReceivingGroup 
             },
             {
                 label: 'MG Receiving',
-                backgroundColor: 'rgba(243, 126, 75, 1)',
+                backgroundColor: 'rgba(223, 33, 139, 1)',
                 stack: 'Stack 1',
                 data:transfersMGReceivingGroup 
+            },
+            {
+                label: 'RIA Receiving',
+                backgroundColor: 'rgba(255, 97,10, 1)',
+                stack: 'Stack 1',
+                data:transfersRIAReceivingGroup 
+            },
+            {
+                label: 'RIA Receiving',
+                backgroundColor: 'rgba(96, 70, 172, 1)',
+                stack: 'Stack 1',
+                data:transfersRIAReceivingGroup 
             }]
 
         };

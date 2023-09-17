@@ -173,6 +173,7 @@ Route::get('/transfer/{id}/create', 'TransferController@create')->name('createTr
 Route::get('/importTransfer', 'TransferController@import')->name('importTransfer');
 Route::post('/transferImport/save', 'TransferController@importSave')->name('importTransferSave');
 Route::post('/transferImport/single/save', 'TransferController@importSingleSave')->name('importTransferSingleSave');
+Route::post('/transferImport/new/single/save', 'TransferController@importNewSingleSave')->name('importTransferNewSingleSave');
 /**
  * @filtered Returns the filtered collection of transfers
  * @param startDate Start date for the date range
@@ -199,6 +200,9 @@ Route::get('/transfer/excel/{startDate}/{startTime}/{endDate}/{endTime}/{branch_
  * @description Post Route for the processing of the filters selected on the transfers index page.It processes the post variables and redirects to the filtred result url.
  */
 Route::post('/filterTransfer', 'TransferController@filter')->name('filterTransfer');
+
+Route::get('/escalated/transfer/filtered/{startDate}/{startTime}/{endDate}/{endTime}/{branch_id}/{type}/{provider}', 'TransferController@escalatedFiltered')->name('filteredEscalatedTransfer');
+Route::post('/filterEscalatedTransfer', 'TransferController@escalatedFilter')->name('filterEscalatedTransfer');
 
 /**
  * @index Show the main view
@@ -258,6 +262,7 @@ Route::get('/forex/{id}/file-export', 'ForexController@fileExport')->name('fileE
 Route::get('/transfer/{id}/fileTransferExcel','TransferController@fileTransferExcel')->name('fileTransferExcel');
 Route::get('/transferExcel','ForexController@fileExport')->name('transferExcel');
 Route::get('/downloadFile','TransferController@downloadFile')->name('downloadFile');
+Route::resource('/transferProvider', 'TransferProviderController');
 Route::resource('/user', 'UserController');
 });
 

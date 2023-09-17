@@ -33,7 +33,7 @@
 			</tr>
 			<tr>
 				<th>Transfer provider</th>
-				<td>{{$transfer->transfer_provider}}</td>
+				<td>{{$transfer->transferProvider->name??'Not Set'}}</td>
 			</tr>
 			<tr>
 				<th>Transaction number</th>

@@ -48,6 +48,12 @@
 				@include('includes/occupations-full')
 			</div>
 			<div class="form-group">
+				<label>Address</label>
+				<textarea name="address" class="form-control @error('address') is-invalid @enderror">
+					{{$customer->address}}
+				</textarea>
+			</div>
+			<div class="form-group">
 				<label>Comment</label>
 				<textarea name="comment" class="form-control @error('comment') is-invalid @enderror">{{$customer->comment}}</textarea>
 			</div>

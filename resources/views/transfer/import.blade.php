@@ -12,9 +12,10 @@
 			@csrf
 			<div class="form-group">
 				<label>Select provider</label>
-				<select name="transfer_provider" class="form-control @error('transfer_provider') is-invalid @enderror" id="transfer_provider">
-					<option value="Money Gram">Money Gram</option>
-					<option value="Western Union">Western Union</option>
+				<select name="transfer_provider_id" class="form-control @error('transfer_provider_id') is-invalid @enderror" id="transfer_provider">
+					@foreach($transferProviders as $transferProvider)
+					<option value="{{$transferProvider->id}}">{{$transferProvider->name}}</option>
+					@endforeach
 				</select>
 			</div>
 			<div id="transactionType"></div>
@@ -39,8 +40,9 @@
 
 
 		<h4 class="mt-5 font-weight-bold">Upload multiple transaction documents (Single customer KYC) </h4>
-
-		<form action="{{url('/')}}/transferImport/single/save" method="POST" enctype="multipart/form-data">
+		{{-- OLD URL ENDPOINT --}}
+		{{-- transferImport/single/save --}}
+		<form action="{{url('/')}}/transferImport/new/single/save" method="POST" enctype="multipart/form-data">
 			@csrf
 			<div class="form-group">
 				<label>Select Files</label>
@@ -80,7 +82,8 @@
 @section('scripts')
 <script type="text/javascript">
 	function type(){
-		var transfer_provider=$('#transfer_provider').val();
+		var transfer_provider=$('#transfer_provider option:selected').text();
+		console.log(transfer_provider);
 		if(transfer_provider=='Western Union'){
 			$('#transactionType').html('<div class="form-group"><label>Type of transaction</label><select name="type" class="form-control" id="type"><option>Sending Funds</option><option>Receiving Funds</option></select></div>');
 		}

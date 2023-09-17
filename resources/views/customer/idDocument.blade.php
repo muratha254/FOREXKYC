@@ -27,7 +27,9 @@
         		<label>Type</label>
         		<select name="type" class="form-control">
         			<option>National ID</option>
+        			<option>Military ID</option>
         			<option>Passport</option>
+        			<option>Refugee Card</option>
         		</select>
         	</div>
         	<div class="form-group">

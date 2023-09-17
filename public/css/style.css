@@ -58,6 +58,7 @@ label{
   position:fixed;
   background-color:#1581B0;
   height:100vh;
+  overflow: auto;
   -webkit-box-shadow: 1px 0px 2px 0px rgba(0,0,0,0.75);
 -moz-box-shadow: 1px 0px 2px 0px rgba(0,0,0,0.75);
 box-shadow: 1px 0px 2px 0px rgba(0,0,0,0.75);

@@ -9,7 +9,7 @@ class Customer extends Model
 {
     //
     use SoftDeletes;
-    protected $fillable=['first_name', 'middle_name', 'last_name', 'email', 'phone', 'occupation', 'comment','user_id','picture','local','last_kyc','kyc_user','kyc_status'];
+    protected $fillable=['first_name', 'middle_name', 'last_name', 'email', 'phone', 'occupation', 'address', 'comment','user_id','picture','local','last_kyc','kyc_user','kyc_status'];
     protected $table='customers';
     public function forexes(){
         return $this->hasMany('App\Models\Forex', 'customer_id', 'id');

@@ -64,7 +64,7 @@
 			</tr>
 			<tr>
 				<th>Transfer provider</th>
-				<td>{{$transfer->transfer_provider}}</td>
+				<td>{{$transfer->transferProvider->name??'Not Set'}}</td>
 			</tr>
 			<tr>
 				<th>Transaction number</th>
@@ -123,13 +123,38 @@
 				<td>{{$transfer->relationship}}</td>
 			</tr>
 			<tr>
+				<th>How long have they known each other? <small>(include time period)</th>
+				<td>{{$transfer->length_of_relationship}}</td>
+			</tr>
+			<tr>
+				<th>When and where did they last physically meet?</th>
+				<td>{{$transfer->last_physical_meet}}</td>
+			</tr>
+			<tr>
+				<th>For in- law relationship-(name of relative married to sender/receiver)</th>
+				<td>{{$transfer->inlaw_relative_name}}</td>
+			</tr>
+			<tr>
+				<th>WHAT IS THE NAME OF THE ACTUAL SENDER? <small>(e.g. Middle East domestic workers sending through employer)</small></th>
+				<td>{{$transfer->actual_sender}}</td>
+			</tr>
+			<tr>
+				<th>Reason for frequent send/receive transactions</th>
+				<td>{{$transfer->frequent_send_receive_reason}}</td>
+			</tr>
+
+			<tr>
 				<th>Supporting Evidence</th>
 			{{-- 	<a href="{{url('/')}}/{{$transfer->supporting_evidence}}" target="_blank"> <i class="fa fa-file-pdf"></i> Uploaded Scan </a> --}}
 				<td><a href="{{url('/')}}/{{$transfer->supporting_evidence}}" target="_blank"> <i class="fa fa-file-pdf"></i> Supporting Evidence </a></td>
 			</tr>
 			<tr>
-				<th>Comments</th>
+				<th>Additional Comments</th>
 				<td>{{$transfer->comments}}</td>
+			</tr>
+			<tr>
+				<th>Compliance comments</th>
+				<td>{{$transfer->compliance_comments}}</td>
 			</tr>
 			<tr>
 				<th>Created on</th>

@@ -70,18 +70,20 @@ class UserController extends Controller
         $input['password']=Hash::make($input['password']);
         $user=User::create($input);
         
-        $permissionD=array();
-        $permissionD['create_customer']=$input['create_customer'];
-        $permissionD['edit_customer']=$input['edit_customer'];
-        $permissionD['delete_customer']=$input['delete_customer'];
-        $permissionD['create_transaction']=$input['create_transaction'];
-        $permissionD['edit_transaction']=$input['edit_transaction'];
-        $permissionD['delete_transaction']=$input['delete_transaction'];
-        $permissionD['generate_excel_reports']=$input['generate_excel_reports'];
-        $permissionD['mark_as_suspicious']=$input['mark_as_suspicious'];
-        $permissionD['branch_permissions']=$input['branch_permissions'];
-        $permissionD['user_permissions']=$input['user_permissions'];
+        $permissionD=array(); 
+        $permissionD['create_customer']=$input['create_customer']?? null;
+        $permissionD['edit_customer']=$input['edit_customer']?? null;
+        $permissionD['delete_customer']=$input['delete_customer']?? null;
+        $permissionD['create_transaction']=$input['create_transaction']?? null;
+        $permissionD['edit_transaction']=$input['edit_transaction']?? null;
+        $permissionD['delete_transaction']=$input['delete_transaction']?? null;
+        $permissionD['generate_excel_reports']=$input['generate_excel_reports']?? null;
+        $permissionD['mark_as_suspicious']=$input['mark_as_suspicious']?? null;
+        $permissionD['branch_permissions']=$input['branch_permissions']?? null;
+        $permissionD['user_permissions']=$input['user_permissions']?? null;
+        if(isset($input['branches'])){
         $permissionD['branches']=implode(',', $input['branches']);
+        }
         $permissionD['user_id']=$user->id;
         if(config('app.local') == true){
         $permissionD['local']=1;    
@@ -144,17 +146,19 @@ class UserController extends Controller
         $user->update($input);
 
         $permissionD=array();
-        $permissionD['create_customer']=$input['create_customer'];
-        $permissionD['edit_customer']=$input['edit_customer'];
-        $permissionD['delete_customer']=$input['delete_customer'];
-        $permissionD['create_transaction']=$input['create_transaction'];
-        $permissionD['edit_transaction']=$input['edit_transaction'];
-        $permissionD['delete_transaction']=$input['delete_transaction'];
-        $permissionD['generate_excel_reports']=$input['generate_excel_reports'];
-        $permissionD['mark_as_suspicious']=$input['mark_as_suspicious'];
-        $permissionD['branch_permissions']=$input['branch_permissions'];
-        $permissionD['user_permissions']=$input['user_permissions'];
+        $permissionD['create_customer']=$input['create_customer']?? null;
+        $permissionD['edit_customer']=$input['edit_customer']?? null;
+        $permissionD['delete_customer']=$input['delete_customer']?? null;
+        $permissionD['create_transaction']=$input['create_transaction']?? null;
+        $permissionD['edit_transaction']=$input['edit_transaction']?? null;
+        $permissionD['delete_transaction']=$input['delete_transaction']?? null;
+        $permissionD['generate_excel_reports']=$input['generate_excel_reports']?? null;
+        $permissionD['mark_as_suspicious']=$input['mark_as_suspicious']?? null;
+        $permissionD['branch_permissions']=$input['branch_permissions']?? null;
+        $permissionD['user_permissions']=$input['user_permissions']?? null;
+        if(isset($input['branches'])){
         $permissionD['branches']=implode(',', $input['branches']);
+        }
         $permissionD['user_id']=$user->id;
         if(config('app.local') == true){
         $permissionD['local']=1;    

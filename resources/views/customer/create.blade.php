@@ -57,6 +57,7 @@
         			<option>National ID</option>
         			<option>Military ID</option>
         			<option>Passport</option>
+        			<option>Refugee Card</option>
         		</select>
         	</div>
         	<div class="form-group col-sm-4">
@@ -67,6 +68,12 @@
         		<label>Attach Scan</label>
         		<input type="file" name="file" value="{{ old('file') }}" class="form-control-file @error('file') is-invalid @enderror-file">
         	</div>
+			</div>
+			<div class="form-group">
+				<label>Address</label>
+				<textarea name="address" class="form-control @error('address') is-invalid @enderror">
+					{{ old('address') }}
+				</textarea>
 			</div>
 			<div class="form-group">
 				<label>Comment</label>
