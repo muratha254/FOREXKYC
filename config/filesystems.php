@@ -29,10 +29,9 @@ return [
     */
 
     'disks' => [
-
         'local' => [
             'driver' => 'local',
-            'root' => storage_path('app'),
+            'root' => 'uploads',
         ],
         'public' => [
             'driver' => 'local',
