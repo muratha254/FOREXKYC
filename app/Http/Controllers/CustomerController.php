@@ -107,7 +107,7 @@ class CustomerController extends Controller
 
         $file=$request->file('file');
         if(isset($file)){
-                $input['scan']= $request->file('file')->store('uploads');
+                $input['scan']= $request->file('file')->store('uploads', 'public');
         }
         if(isset($input['number'])){
         $input['customer_id']=$customer->id;

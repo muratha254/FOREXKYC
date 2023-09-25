@@ -22,12 +22,12 @@ class ImageController extends Controller
 
         $data = base64_decode($data);
         $image_name= time().'.png';
-        $path = str_replace("public","",public_path()) . '/storage/app/uploads/' . $image_name;
+        $path = str_replace("public","",public_path()) . '/uploads/' . $image_name;
         file_put_contents($path, $data);
 
         $customer=Customer::find($id);
         $customerD=array();
-        $customerD['picture']="/storage/app/uploads/" . $image_name;
+        $customerD['picture']="/uploads/" . $image_name;
         $customer->update($customerD);
 
         /*return redirect('/profile/'.$user->id);*/

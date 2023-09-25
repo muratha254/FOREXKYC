@@ -483,7 +483,7 @@ class TransferController extends Controller
         $input['user_id']=Auth::user()->id;
         $file=$request->file('supporting_evidence');
         if(isset($file)){
-                $input['supporting_evidence']= $request->file('supporting_evidence')->store('uploads');
+                $input['supporting_evidence']= $request->file('supporting_evidence')->store('uploads', 'public');
         }
         $transfer=Transfer::create($input);
         return redirect('/transfer/'.$transfer->id);
@@ -548,7 +548,7 @@ class TransferController extends Controller
 
         $file=$request->file('supporting_evidence');
         if(isset($file)){
-                $input['supporting_evidence']= $request->file('supporting_evidence')->store('uploads');
+                $input['supporting_evidence']= $request->file('supporting_evidence')->store('uploads', 'public');
         }
         $transfer=Transfer::findorfail($id);
         $transfer->update($input);
