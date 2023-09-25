@@ -31,7 +31,7 @@ return [
     'disks' => [
         'local' => [
             'driver' => 'local',
-            'root' => '/',
+            'root' => '',
         ],
         'public' => [
             'driver' => 'local',
