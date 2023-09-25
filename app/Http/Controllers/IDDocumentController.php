@@ -102,7 +102,7 @@ class IDDocumentController extends Controller
         $input['user_id']=Auth::user()->id;
         $file=$request->file('file');
         if(isset($file)){
-                $input['scan']= $request->file('file')->store('uploads');
+                $input['scan']= 'uploads/'.$request->file('file')->store('uploads');
         }
         
         $idDocument=IDDocument::findorfail($id);
