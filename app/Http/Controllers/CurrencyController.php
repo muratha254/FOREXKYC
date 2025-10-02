@@ -77,7 +77,8 @@ class CurrencyController extends Controller
      */
     public function edit($id)
     {
-        
+        $currency = Currency::findOrFail($id);
+        return view('currency.edit', compact('currency'));
     }
 
     public function getRate($id)
@@ -122,11 +123,18 @@ class CurrencyController extends Controller
      */
     public function update(Request $request, $id)
     {
-        //
-        $currency=Currency::find($id);
-        $input=$request->all();
-        $currency->update($input);
-        return redirect('/currency/'.$currency->id);
+        $validatedData = $request->validate([
+            'name' => 'required|string|max:255',
+            'country' => 'required|string|max:255',
+            'code' => 'required|string|max:3|unique:currency,code,' . $id,
+            'order' => 'nullable|integer|min:1',
+        ]);
+
+        $currency = Currency::findOrFail($id);
+        $validatedData['user_id'] = Auth::user()->id;
+        $currency->update($validatedData);
+        
+        return redirect('/currency/'.$currency->id)->with('status', 'Currency updated successfully!');
     }
 
     /**

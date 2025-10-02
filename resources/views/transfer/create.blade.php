@@ -70,10 +70,34 @@
 				<input type="text" name="number" value="{{ old('number') }}" class="form-control @error('number') is-invalid @enderror">
 			</div>
 
+			<div class="form-row">
+				<div class="form-group col-sm-6">
+					<label>From Currency</label>
+					<div id="currencyFrom"></div>
+				</div>
+				<div class="form-group col-sm-6">
+					<label>To Currency</label>
+					<div id="currencyTo"></div>
+				</div>
+			</div>
+
+			<div class="form-row">
+				<div class="form-group col-sm-6">
+					<label>From Amount</label>
+					<div id="amountFrom"></div>
+				</div>
+				<div class="form-group col-sm-6">
+					<label>To Amount</label>
+					<div id="amountTo"></div>
+				</div>
+			</div>
+
 			<div class="form-group">
 				<label>Amount in KES</label>
 				<input type="text" name="amount" value="{{ old('amount') }}" class="form-control @error('amount') is-invalid @enderror">
 			</div>
+
+			<div id="exchangeRate" class="alert alert-info" style="display:none;"></div>
 
 			<div id="address"></div>
 			<div class="form-row">
@@ -198,7 +222,7 @@
 	var from_amount;
 	var to_amount;
 	if(type=='Sending Funds'){
-		from_currency='<select name="from_currency" id="from_currency" value="{{ old('from_currency') }}" class="form-control @error("from_currency") is-invalid @enderror"><option value="20">Kenyan Shillings</option></select>';
+		from_currency='<select name="from_currency" id="from_currency" value="{{ old('from_currency') }}" class="form-control @error("from_currency") is-invalid @enderror"><option value="1">Kenyan Shillings</option></select>';
 		to_currency='<select name="to_currency" id="to_currency" value="{{ old("to_currency") }}" class="form-control @error("to_currency") is-invalid @enderror">@foreach($currencies as $currency)<option value="{{$currency->id}}">{{$currency->name}}</option>@endforeach</select>';
 		from_amount='<input type="number" name="from_amount" id="from_amount" value="{{ old("from_amount") }}" class="form-control @error("from_amount") is-invalid @enderror" value="0">';
 		to_amount='<input type="number" name="to_amount" id="to_amount" value="{{ old('to_amount') }}" class="form-control @error("to_amount") is-invalid @enderror" readonly="readonly" value="0">';
@@ -206,7 +230,7 @@
 	else if(type == 'Receiving Funds'){
 
 		from_currency='<select name="from_currency" id="from_currency" value="{{ old('from_currency') }}" class="form-control @error("from_currency") is-invalid @enderror">@foreach($currencies as $currency)<option value="{{$currency->id}}">{{$currency->name}}</option>@endforeach</select>';
-		to_currency='<select name="to_currency" id="to_currency" value="{{ old("to_currency") }}" class="form-control @error("to_currency") is-invalid @enderror"><option value="20">Kenyan Shillings</option></select>';
+		to_currency='<select name="to_currency" id="to_currency" value="{{ old("to_currency") }}" class="form-control @error("to_currency") is-invalid @enderror"><option value="1">Kenyan Shillings</option></select>';
 		from_amount='<input type="number" name="from_amount" id="from_amount" value="{{ old('from_amount') }}" class="form-control @error("from_amount") is-invalid @enderror" value="0">';
 		to_amount='<input type="number" name="to_amount" id="to_amount" value="{{ old("to_amount") }}" class="form-control @error("to_amount") is-invalid @enderror" readonly="readonly" value="0">';
 

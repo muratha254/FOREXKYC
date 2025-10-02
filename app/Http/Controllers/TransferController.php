@@ -481,6 +481,21 @@ class TransferController extends Controller
         
         $input=$request->all();
         $input['user_id']=Auth::user()->id;
+        
+        // Generate reference number if not provided
+        if (!isset($input['reference_number']) || empty($input['reference_number'])) {
+            // Generate a unique reference number that fits in int(11) range
+            // Simple approach: Random number in safe range with timestamp component
+            $baseNumber = rand(100000000, 999999999); // 9-digit random (fits in int(11))
+            $timeComponent = time() % 1000; // Last 3 digits of timestamp for uniqueness
+            $input['reference_number'] = $baseNumber + $timeComponent;
+        }
+        
+        // Set face_amount to amount if not provided
+        if (!isset($input['face_amount']) || empty($input['face_amount'])) {
+            $input['face_amount'] = $input['amount'] ?? 0;
+        }
+        
         $file=$request->file('supporting_evidence');
         if(isset($file)){
                 $input['supporting_evidence']= 'uploads/'.$request->file('supporting_evidence')->store('uploads');
@@ -546,6 +561,20 @@ class TransferController extends Controller
         $input=$request->all();
         $input['user_id']=Auth::user()->id;
 
+        // Generate reference number if not provided
+        if (!isset($input['reference_number']) || empty($input['reference_number'])) {
+            // Generate a unique reference number that fits in int(11) range
+            // Simple approach: Random number in safe range with timestamp component
+            $baseNumber = rand(100000000, 999999999); // 9-digit random (fits in int(11))
+            $timeComponent = time() % 1000; // Last 3 digits of timestamp for uniqueness
+            $input['reference_number'] = $baseNumber + $timeComponent;
+        }
+        
+        // Set face_amount to amount if not provided
+        if (!isset($input['face_amount']) || empty($input['face_amount'])) {
+            $input['face_amount'] = $input['amount'] ?? 0;
+        }
+
         $file=$request->file('supporting_evidence');
         if(isset($file)){
                 $input['supporting_evidence']= 'uploads/'.$request->file('supporting_evidence')->store('uploads');
@@ -570,6 +599,30 @@ class TransferController extends Controller
         $transfer=Transfer::findorfail($id);
         $transfer->delete();
         return redirect('/transfer')->with('status','Transfer was deleted successfully');
+    }
+
+    public function uploadDocument(Request $request, $id)
+    {
+        $validatedData = $request->validate([
+            'supporting_evidence' => 'required|file|mimes:pdf,jpg,jpeg,png,doc,docx|max:10240', // 10MB max
+        ]);
+
+        $transfer = Transfer::findOrFail($id);
+        
+        // Check if user can upload documents (either has edit permission or is the creator)
+        if (Gate::denies('edit_transaction', Auth()->user()) && $transfer->user_id !== Auth::user()->id) {
+            return redirect()->back()->with('error', 'You do not have permission to upload documents for this transfer.');
+        }
+
+        $file = $request->file('supporting_evidence');
+        if ($file) {
+            $filePath = 'uploads/' . $file->store('uploads');
+            $transfer->update(['supporting_evidence' => $filePath]);
+            
+            return redirect()->back()->with('success', 'Supporting document uploaded successfully!');
+        }
+
+        return redirect()->back()->with('error', 'Failed to upload document. Please try again.');
     }
 
     public function downloadFile(){

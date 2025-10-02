@@ -20,10 +20,10 @@ class Forex extends Model
         return $this->hasOne('App\Models\Branch', 'id', 'branch_id');
     }
     public function fromCurrency(){
-        return $this->hasOne('App\Models\Currency', 'id', 'from_currency');
+        return $this->hasOne('App\Models\Currency', 'id', 'from_currency')->withDefault(['code' => 'N/A', 'name' => 'Unknown Currency']);
     }
     public function toCurrency(){
-        return $this->hasOne('App\Models\Currency', 'id', 'to_currency');
+        return $this->hasOne('App\Models\Currency', 'id', 'to_currency')->withDefault(['code' => 'N/A', 'name' => 'Unknown Currency']);
     }
     public function user(){
         return $this->hasOne('App\User', 'id', 'user_id')->withDefault(['name'=>'']);

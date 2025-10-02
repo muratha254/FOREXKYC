@@ -6,6 +6,24 @@
 @endsection
 
 @section('content')
+@if(session('success'))
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        {{ session('success') }}
+        <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+            <span aria-hidden="true">&times;</span>
+        </button>
+    </div>
+@endif
+
+@if(session('error'))
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        {{ session('error') }}
+        <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+            <span aria-hidden="true">&times;</span>
+        </button>
+    </div>
+@endif
+
 <div class="row">
 	<div class="col-sm-7">
 		<div class="card mb-3">
@@ -145,8 +163,28 @@
 
 			<tr>
 				<th>Supporting Evidence</th>
-			{{-- 	<a href="{{url('/')}}/{{$transfer->supporting_evidence}}" target="_blank"> <i class="fa fa-file-pdf"></i> Uploaded Scan </a> --}}
-				<td><a href="{{url('/')}}/{{$transfer->supporting_evidence}}" target="_blank"> <i class="fa fa-file-pdf"></i> Supporting Evidence </a></td>
+				<td>
+					@if($transfer->supporting_evidence)
+						<a href="{{url('/')}}/{{$transfer->supporting_evidence}}" target="_blank"> <i class="fa fa-file-pdf"></i> Supporting Evidence </a>
+					@else
+						<span class="text-muted">No supporting evidence uploaded</span>
+						@can('edit_transaction', auth()->user())
+							<br><small><a href="{{url('/')}}/transfer/{{$transfer->id}}/edit" class="text-warning"><i class="fa fa-upload"></i> Upload Document</a></small>
+						@else
+							<br>
+							<form action="{{url('/')}}/transfer/{{$transfer->id}}/upload-document" method="POST" enctype="multipart/form-data" class="mt-2">
+								@csrf
+								<div class="input-group input-group-sm">
+									<input type="file" name="supporting_evidence" class="form-control form-control-sm" accept=".pdf,.jpg,.jpeg,.png,.doc,.docx" required>
+									<div class="input-group-append">
+										<button type="submit" class="btn btn-sm btn-success"><i class="fa fa-upload"></i> Upload</button>
+									</div>
+								</div>
+								<small class="text-muted">Accepted formats: PDF, JPG, PNG, DOC, DOCX</small>
+							</form>
+						@endcan
+					@endif
+				</td>
 			</tr>
 			<tr>
 				<th>Additional Comments</th>

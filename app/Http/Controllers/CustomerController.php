@@ -89,7 +89,8 @@ class CustomerController extends Controller
     public function store(Request $request)
     {
         //
-        $validatedData = $request->validate([
+        // Custom validation logic for file requirement
+        $rules = [
             'first_name'=> 'required',
             'last_name'=> 'required',
             'phone'=> 'required|unique:customers',
@@ -97,7 +98,14 @@ class CustomerController extends Controller
             'type'=> 'required',
             'number'=> 'unique:id_documents',
             'file'=> 'mimes:jpeg,bmp,png,pdf'
-        ]);
+        ];
+
+        // If ID number is provided, file scan is required
+        if ($request->filled('number')) {
+            $rules['file'] = 'required|mimes:jpeg,bmp,png,pdf|max:10240'; // 10MB max
+        }
+
+        $validatedData = $request->validate($rules);
 
         $input=$request->all();
         $input['user_id']=Auth::user()->id;
@@ -105,13 +113,16 @@ class CustomerController extends Controller
         $input['last_kyc']=date('Y-m-d');
         $customer=Customer::create($input);
 
-        $file=$request->file('file');
-        if(isset($file)){
-                $input['scan']= 'uploads/'.$request->file('file')->store('uploads');
+        // Handle file upload and ID document creation
+        $file = $request->file('file');
+        if(isset($file) && $file->isValid()){
+            $input['scan'] = 'uploads/' . $file->store('uploads');
         }
-        if(isset($input['number'])){
-        $input['customer_id']=$customer->id;
-        $idDocument=IDDocument::create($input);
+        
+        // Create ID document if number is provided
+        if(isset($input['number']) && !empty($input['number'])){
+            $input['customer_id'] = $customer->id;
+            $idDocument = IDDocument::create($input);
         }
 
         return redirect('/customer/'.$customer->id);

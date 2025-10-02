@@ -1,4 +1,4 @@
-<select class="form-control dropdown  @error('occupation') is-invalid @enderror" id="occupation" name="occupation"><option value="" selected="selected" disabled="disabled">-- select one --</option>
+<select class="form-control dropdown  @error('occupation') is-invalid @enderror" id="occupation" name="occupation" required><option value="" selected="selected" disabled="disabled">-- select one --</option>
 </select>
 
 <div class="form-check">

@@ -240,7 +240,7 @@ class ForexController extends Controller
     public function show($id)
     {
         //
-        $forex=Forex::findorfail($id);
+        $forex=Forex::with(['fromCurrency', 'toCurrency', 'customer', 'branch', 'user'])->findorfail($id);
         
         return view('forex.show', compact('forex'));
     }

@@ -205,6 +205,12 @@ Route::get('/escalated/transfer/filtered/{startDate}/{startTime}/{endDate}/{endT
 Route::post('/filterEscalatedTransfer', 'TransferController@escalatedFilter')->name('filterEscalatedTransfer');
 
 /**
+ * @description Upload supporting document for a transfer
+ * @param id ID of the transfer
+ */
+Route::post('/transfer/{id}/upload-document', 'TransferController@uploadDocument')->name('transfer.uploadDocument');
+
+/**
  * @index Show the main view
  * @create Show the view to create a money transfer entry
  * @store Save a money transfer entry in database
